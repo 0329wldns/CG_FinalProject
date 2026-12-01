@@ -43,6 +43,7 @@ void Batter::update()
         swingStartYaw = torsoYaw;
         pose = Pose::Swing;
         poseTime = 0.0f;
+        bat.setHitPos(STRIKE_ZONE::CENTER);
     }
 
     const float dt = TimeManager::getInstance().getDeltaTime();

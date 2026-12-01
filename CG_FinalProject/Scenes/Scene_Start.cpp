@@ -10,6 +10,7 @@
 #include "Objects/Pitcher.h"
 #include "Objects/Batter.h"
 #include "Objects/Bat.h"
+#include "Managers/CollisionManager.h"
 
 void Scene_Start::processKeyInput()
 {
@@ -147,6 +148,8 @@ void Scene_Start::enter()
 	addCamera("pitcher", pitcherViewCamera);
 
 	setCamera("pitcher");
+
+	CollisionManager::getInstance().checkCollisionGroup(OBJECT_GROUP::BALL, OBJECT_GROUP::BAT);
 }
 
 void Scene_Start::exit()

@@ -7,6 +7,7 @@
 #include "EventFunc.h"
 #include "Scenes/Scene_Start.h"
 #include "Managers/SceneManager.h"
+#include "Objects/Bat.h"
 
 Ball::Ball(float _speed, Vector3 _destination, Vector3 _midPos, PITCH_TYPE _pitchType)
 	: speed(_speed)
@@ -67,6 +68,7 @@ Ball::Ball(float _speed, Vector3 hitPos, Vector3 _direction)
 	, direction( _direction )
 	, startPos( hitPos )
 {
+	isHit = true;
 	setPos(startPos);
 	setScale(Vector3{ 0.0365f, 0.0365f, 0.0365f });
 
@@ -134,11 +136,9 @@ void Ball::update()
 
 	t += dt * speed / 66.384f;
 
-	if (t > 1.0f)
+	if (t > 1.1f)
 	{
 		deleteObject(this);
-		Vector3 hitPos{ getPos() };
-		Vector3 hitDirection{ glm::normalize(-direction + glm::normalize(Vector3{ 0.0f, 1.0f, -1.0f })) };
 	}
 
 	setPos( myPos );
@@ -209,4 +209,24 @@ void Ball::render() const
 	MeshManager::getInstance().drawLine();
 
 	componantRender();
+}
+
+void Ball::onCollisionEnter(Collider* other)
+{
+	if (isHit) return;
+
+	Object* otherObj{ other->getObj() };
+
+	if (dynamic_cast<Bat*>(otherObj))
+	{
+		Bat* bat{ static_cast<Bat*>(otherObj) };
+
+		cout << "hit" << endl;
+		deleteObject(this);
+
+		Vector3 hitPos{ getPos() };
+
+		Ball* hitBall = new Ball(30.0f, hitPos, glm::normalize(-direction + bat->getSwingDirection()));
+		createObject(hitBall, OBJECT_GROUP::BALL);
+	}
 }
