@@ -101,10 +101,10 @@ void Batter::updatePose()
         hipTurn = 1.0f - glm::smoothstep(0.0f, 0.35f, poseTime);
 
     const float load = pose == Pose::Swing ?
-        glm::smoothstep(0.0f, 0.09f, poseTime) *
-        (1.0f - glm::smoothstep(0.09f, 0.23f, poseTime)) : 0.0f;
-    const float step = pose == Pose::Swing ? glm::smoothstep(0.04f, 0.14f, poseTime)
-        : pose == Pose::Recovery ? 1.0f - glm::smoothstep(0.0f, 0.35f, poseTime) : 0.0f;
+        glm::smoothstep(0.0f, 0.065f, poseTime) *
+        (1.0f - glm::smoothstep(0.065f, 0.14f, poseTime)) : 0.0f;
+    const float step = pose == Pose::Swing ? glm::smoothstep(0.065f, 0.14f, poseTime)
+        : pose == Pose::Recovery ? 1.0f - glm::smoothstep(0.12f, 0.35f, poseTime) : 0.0f;
     const auto footTransform = [&](float side)
     {
         const float footSpacing = 0.095f + (thighLength + shinLength) * glm::sin(spread);
@@ -148,7 +148,17 @@ void Batter::updatePose()
 
     // 준비, 임팩트, 팔로스루에서 손의 위치와 배럴 방향을 각각 지정한다.
     // 전체 스윙에 가감속을 적용해 임팩트에서 배트가 멈추지 않게 한다.
-    const float sweep = pose == Pose::Swing ? glm::smoothstep(0.14f, 0.43f, poseTime) : 1.0f;
+    float sweep = 1.0f;
+    if (pose == Pose::Swing)
+    {
+        sweep = glm::smoothstep(0.14f, 0.43f, poseTime);
+        // 임팩트 이후 손과 배트가 몸통보다 조금 늦게 멈춘다.
+        if (sweep > 0.56f)
+        {
+            const float afterImpact = glm::smoothstep(0.2967f, 0.49f, poseTime);
+            sweep = glm::mix(sweep, 0.56f + 0.44f * afterImpact, afterImpact);
+        }
+    }
     const float through = glm::min(sweep / 0.56f, 1.0f);
     const float follow = glm::max((sweep - 0.56f) / 0.44f, 0.0f);
     const float swingWeight = pose == Pose::Swing ? 1.0f :
@@ -183,8 +193,29 @@ void Batter::updatePose()
     const float impactAzimuth = glm::atan(impactDirection.x, impactDirection.z);
     const float loadAzimuth = glm::atan(loadedDirection.x, loadedDirection.z);
     // +X는 포수 쪽이므로 임팩트 전후에 방위각을 줄여 투수 쪽으로 통과한다.
-    const float azimuth = glm::mix(glm::mix(loadAzimuth, impactAzimuth, through),
-        glm::radians(-112.0f), follow);
+    const float finishAzimuth = glm::radians(-112.0f);
+    const float impactPoint = 0.56f;
+    const float beforeSpeed = (impactAzimuth - loadAzimuth) / impactPoint;
+    const float afterSpeed = (finishAzimuth - impactAzimuth) / (1.0f - impactPoint);
+    const float impactSpeed = beforeSpeed * afterSpeed > 0.0f
+        ? 2.0f * beforeSpeed * afterSpeed / (beforeSpeed + afterSpeed)
+        : 0.0f;
+
+    const auto cubicAngle = [](float from, float to, float fromSlope, float toSlope, float t)
+    {
+        const float t2 = t * t;
+        const float t3 = t2 * t;
+        return (2.0f * t3 - 3.0f * t2 + 1.0f) * from
+            + (-2.0f * t3 + 3.0f * t2) * to
+            + (t3 - 2.0f * t2 + t) * fromSlope
+            + (t3 - t2) * toSlope;
+    };
+
+    const float azimuth = sweep <= impactPoint
+        ? cubicAngle(loadAzimuth, impactAzimuth,
+            beforeSpeed * impactPoint, impactSpeed * impactPoint, through)
+        : cubicAngle(impactAzimuth, finishAzimuth,
+            impactSpeed * (1.0f - impactPoint), afterSpeed * (1.0f - impactPoint), follow);
     const float contactElevation = glm::asin(impactDirection.y);
     const float settleBat = glm::smoothstep(0.0f, 0.38f, sweep);
     const float liftBat = glm::smoothstep(0.72f, 1.0f, sweep);
