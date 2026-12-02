@@ -11,11 +11,10 @@ Bat::Bat()
 	getCollider()->setScale(Vector3{ 0.1f, 0.1f, 0.1f });
 }
 
-void Bat::setPose(const Matrix4& transform, bool isSwinging)
+void Bat::setPose(const Matrix4& transform)
 {
 	model = transform;
 	setPos(Vector3(model[3]));
-	swinging = isSwinging;
 
 	Collider* col = getCollider();
 	if (col)

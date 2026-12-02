@@ -64,11 +64,15 @@ void Batter::update()
         if (poseTime < 0.14f)
             torsoYaw = glm::mix(swingStartYaw, 18.0f, glm::smoothstep(0.0f, 0.14f, poseTime));
         else
+        {
             torsoYaw = glm::mix(18.0f, -105.0f, glm::smoothstep(0.14f, 0.43f, poseTime));
+			bat.setSwinging(true);
+        }
         if (poseTime >= 0.65f)
         {
             pose = Pose::Recovery;
             poseTime = 0.0f;
+			bat.setSwinging(false);
         }
         break;
     case Pose::Recovery:
@@ -156,7 +160,7 @@ void Batter::updatePose()
         // 임팩트 이후 손과 배트가 몸통보다 조금 늦게 멈춘다.
         if (sweep > 0.56f)
         {
-            const float afterImpact = glm::smoothstep(0.2967f, 0.49f, poseTime);
+            const float afterImpact = glm::smoothstep(0.2967f, 0.43f, poseTime);
             sweep = glm::mix(sweep, 0.56f + 0.44f * afterImpact, afterImpact);
         }
     }
@@ -232,7 +236,7 @@ void Batter::updatePose()
         Vector3(root * Vector4(swingDirection, 0.0f)), swingWeight));
 
     bodyPose = { hips, torso, { footTransform(-1.0f), footTransform(1.0f) } };
-    bat.setPose(alignY(grip, barrel), pose == Pose::Swing);
+    bat.setPose(alignY(grip, barrel));
 }
 
 void Batter::render() const
