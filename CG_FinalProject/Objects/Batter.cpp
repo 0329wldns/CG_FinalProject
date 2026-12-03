@@ -155,7 +155,7 @@ void Batter::updatePose()
         // 임팩트 이후 손과 배트가 몸통보다 조금 늦게 멈춘다.
         if (sweep > 0.56f)
         {
-            const float afterImpact = glm::smoothstep(0.2967f, 0.49f, poseTime);
+            const float afterImpact = glm::smoothstep(0.2967f, 0.43f, poseTime);
             sweep = glm::mix(sweep, 0.56f + 0.44f * afterImpact, afterImpact);
         }
     }
