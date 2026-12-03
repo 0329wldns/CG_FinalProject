@@ -118,7 +118,20 @@ void Pitcher::update()
         {
             // 생성 이벤트가 반영되기 전 한 프레임만 릴리스 위치에 공을 그린다.
             releaseQueuedThisFrame = true;
-            createObject(new Ball(20.0f, destination, midPos, pitchType, startPos), OBJECT_GROUP::BALL);
+
+            float speed{};
+            switch (pitchType)
+            {
+            case PITCH_TYPE::STRAIGHT:
+				speed = realDist(gen) * 25.0f + 135.0f;
+                break;
+            case PITCH_TYPE::CURVE:
+            case PITCH_TYPE::SLIDER:
+				speed = realDist(gen) * 20.0f + 110.0f;
+                break;
+            }
+
+            createObject(new Ball(speed, destination, midPos, pitchType, startPos), OBJECT_GROUP::BALL);
         }
         if (deliveryTime >= deliveryEnd)
         {
