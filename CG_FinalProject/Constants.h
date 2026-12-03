@@ -60,7 +60,55 @@ enum class UI_GROUP
 	END			// 그룹 개수 파악용
 };
 
+// 플레이어 게임 모드
+enum class GAME_MODE
+{
+	PITCHER,		// 투수 모드
+	BATTER,			// 타자 모드
+	END				// 모드 개수 파악용	
+};
+
+// ai 난이도
+enum class DIFFICULTY
+{
+	EASY,
+	HARD,
+	END
+};
+
+// 투구 및 타격 판정 결과
+enum class GAME_STATE 
+{
+	READY,          // 투구 준비
+	PITCHING,       // 투구 진행
+	BATTED_BALL,    // 타구 진행
+	RESULT,         // 판정 결과 표시
+	GAME_OVER,      // 경기 종료
+	END
+
+};
+
+// 투구 및 타격 판정 결과
+enum class PITCH_RESULT
+{
+	NONE,
+	STRIKE,
+	BALL,
+	FOUL,
+	HIT,
+	BATTED_OUT, // 타구 아웃
+	STRIKE_OUT, // 삼진
+	WALK,		// 볼넷
+	END
+};
+
 static const float MOUND_Z = -18.44f;
+
+namespace FIELD
+{
+	static constexpr float BASE_AXIS_OFFSET = 19.397f;
+	static constexpr float HIT_RADIUS = BASE_AXIS_OFFSET * 2.0f;
+}
 
 namespace STRIKE_ZONE
 {

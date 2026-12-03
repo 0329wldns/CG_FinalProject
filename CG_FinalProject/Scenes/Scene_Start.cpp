@@ -11,6 +11,9 @@
 #include "Objects/Batter.h"
 #include "Objects/Bat.h"
 #include "Managers/CollisionManager.h"
+#include "Managers/GameManager.h"
+#include "UI/ScoreBoard.h"
+#include "Managers/TimeManager.h"
 
 void Scene_Start::processKeyInput()
 {
@@ -99,6 +102,7 @@ Vector3 Scene_Start::getWorldMousePos() const
 
 void Scene_Start::update()
 {	
+	GameManager::getInstance().update(TimeManager::getInstance().getDeltaTime());
 	Scene::update();
 
 }
@@ -117,6 +121,10 @@ void Scene_Start::drawBG() const
 
 void Scene_Start::enter()
 {
+	// 모드 선택 화면을 연결하기 전까지 사용할 임시 시작 설정
+	GameManager::getInstance().init(GAME_MODE::PITCHER, DIFFICULTY::EASY);
+	createUI(new ScoreBoard(), UI_GROUP::DEFAULT);
+
 	// 스트라이크 존
 	StrikeZone* strikeZone = new StrikeZone();
 	createObject(strikeZone, OBJECT_GROUP::STRIKE_ZONE);

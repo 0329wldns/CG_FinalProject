@@ -152,6 +152,7 @@
     <ClCompile Include="Core.cpp" />
     <ClCompile Include="EventFunc.cpp" />
     <ClCompile Include="Managers\EventManager.cpp" />
+    <ClCompile Include="Managers\GameManager.cpp" />
     <ClCompile Include="Managers\KeyManager.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Managers\MeshManager.cpp" />
@@ -169,6 +170,7 @@
     <ClCompile Include="Managers\ShaderManager.cpp" />
     <ClCompile Include="Managers\TimeManager.cpp" />
     <ClCompile Include="UI\MousePointer.cpp" />
+    <ClCompile Include="UI\ScoreBoard.cpp" />
     <ClCompile Include="UI\Park.cpp" />
     <ClCompile Include="UI\Sky.cpp" />
   </ItemGroup>
@@ -179,6 +181,7 @@
     <ClInclude Include="Core.h" />
     <ClInclude Include="EventFunc.h" />
     <ClInclude Include="Managers\EventManager.h" />
+    <ClInclude Include="Managers\GameManager.h" />
     <ClInclude Include="Managers\KeyManager.h" />
     <ClInclude Include="Managers\MeshManager.h" />
     <ClInclude Include="Managers\TextureManager.h" />
@@ -198,6 +201,7 @@
     <ClInclude Include="Constants.h" />
     <ClInclude Include="Managers\TimeManager.h" />
     <ClInclude Include="UI\MousePointer.h" />
+    <ClInclude Include="UI\ScoreBoard.h" />
     <ClInclude Include="UI\Park.h" />
     <ClInclude Include="UI\Sky.h" />
   </ItemGroup>

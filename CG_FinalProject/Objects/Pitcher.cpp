@@ -9,6 +9,7 @@
 #include "EventFunc.h"
 #include "Managers/ShaderManager.h"
 #include "Managers/MeshManager.h"
+#include "Managers/GameManager.h"
 
 namespace
 {
@@ -200,6 +201,10 @@ void Pitcher::update()
     if (aiming && mouse == KEY_STATE::AWAY)
     {
         aiming = false;
+
+        if(!GameManager::getInstance().startPitch())
+            return;
+
         delivering = true;
         deliveryTime = 0.0f;
     }

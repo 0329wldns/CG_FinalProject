@@ -6,6 +6,7 @@
 
 #include "Managers/TimeManager.h"
 #include "Managers/KeyManager.h"
+#include "Managers/GameManager.h"
 #include "Constants.h"
 
 namespace
@@ -42,6 +43,7 @@ void Batter::update()
     {
         swingStartYaw = torsoYaw;
         pose = Pose::Swing;
+        GameManager::getInstance().recordSwing();
         poseTime = 0.0f;
         bat.setHitPos(STRIKE_ZONE::CENTER);
     }

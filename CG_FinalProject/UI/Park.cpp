@@ -81,7 +81,7 @@ void Park::render() const
 
 	//파울라인 추가
 	const Vector3 start{ 1.02f, 0.01f, -1.02f };
-	const float baseAxisOffset = 19.397f;
+	const float baseAxisOffset = FIELD::BASE_AXIS_OFFSET;
 	const float poleAxisOffset = 70.0f;
 	const Vector3 baseEnd{ baseAxisOffset, 0.01f, -baseAxisOffset };
 	const Vector3 foulLineEnd{ poleAxisOffset, 0.01f, -poleAxisOffset };

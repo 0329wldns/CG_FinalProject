@@ -7,6 +7,7 @@
 #include "EventFunc.h"
 #include "Scenes/Scene_Start.h"
 #include "Managers/SceneManager.h"
+#include "Managers/GameManager.h"
 #include "Objects/Bat.h"
 
 Ball::Ball(float _speed, Vector3 _destination, Vector3 _midPos, PITCH_TYPE _pitchType)
@@ -146,9 +147,43 @@ void Ball::update()
 
 	t += dt * speed / 66.384f;
 
+	// The batted-ball curve reaches its first ground contact at t = 1.
+	if (isHit && t >= 1.0f)
+	{
+		auto& game = GameManager::getInstance();
+		if (game.getGameState() == GAME_STATE::BATTED_BALL)
+		{
+			// Home is the origin, and fair territory opens along -Z.
+			const bool fair = destination.z <= 0.0f
+				&& glm::abs(destination.x) <= -destination.z;
+			const float distanceSquared = destination.x * destination.x
+				+ destination.z * destination.z;
+			const PITCH_RESULT result = !fair ? PITCH_RESULT::FOUL
+				: distanceSquared >= FIELD::HIT_RADIUS * FIELD::HIT_RADIUS
+				? PITCH_RESULT::HIT : PITCH_RESULT::BATTED_OUT;
+			game.processResult(result);
+		}
+		setPos(destination);
+		deleteObject(this);
+		return;
+	}
+
 	if (t > 1.1f)
 	{
+		auto& game = GameManager::getInstance();
+		if (!isHit && game.getGameState() == GAME_STATE::PITCHING)
+		{
+			const float halfWidth = STRIKE_ZONE::WIDTH * 0.5f;
+			const float halfHeight = STRIKE_ZONE::HEIGHT * 0.5f;
+			const bool insideZone =
+				glm::abs(destination.x - STRIKE_ZONE::CENTER.x) <= halfWidth
+				&& glm::abs(destination.y - STRIKE_ZONE::CENTER.y) <= halfHeight;
+			const bool strike = game.hasSwungThisPitch() || insideZone;
+			game.processResult(strike ? PITCH_RESULT::STRIKE : PITCH_RESULT::BALL);
+		}
+
 		deleteObject(this);
+		return;
 	}
 
 	setPos( myPos );
@@ -231,9 +266,17 @@ void Ball::onCollisionEnter(Collider* other)
 
 	if (dynamic_cast<Bat*>(otherObj))
 	{
-		Bat* bat{ static_cast<Bat*>(otherObj) };
+		Bat* bat{ static_cast<Bat*>(otherObj) };// Bat 객체로 캐스팅
 
-		deleteObject(this);
+		auto& game = GameManager::getInstance(); // GameManager 인스턴스 가져오기
+		if (game.getGameState() != GAME_STATE::PITCHING) // 투구 상태가 아닐 경우 진행하지 않는다
+			return;
+
+		// 같은 공이 중복으로 타격 처리되지 않게 한다.
+		isHit = true;
+		game.startBattedBall(); // 타구 진행 상태로 변경
+
+		deleteObject(this); // 공 삭제
 
 		Vector3 hitPos{ getPos() };
 
