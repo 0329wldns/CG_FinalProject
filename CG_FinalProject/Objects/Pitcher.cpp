@@ -98,7 +98,20 @@ void Pitcher::update()
 		glDeleteVertexArrays(1, &trajectoryVAO);
 		glDeleteBuffers(1, &trajectoryVBO);
 
-		Ball* ball = new Ball(20.0f, destination, midPos, pitchType);
+		float speed{ 0.0f };
+
+		switch (pitchType)
+		{
+		case PITCH_TYPE::STRAIGHT:
+			speed = 100.0f + realDist(gen) * 40.0f;
+			break;
+		case PITCH_TYPE::CURVE:
+		case PITCH_TYPE::SLIDER:
+			speed = 70.0f + realDist(gen) * 30.0f;
+			break;
+		}
+
+		Ball* ball = new Ball(speed, destination, midPos, pitchType);
 		createObject(ball, OBJECT_GROUP::BALL);
 	}
 }

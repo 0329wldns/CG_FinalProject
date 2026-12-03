@@ -66,13 +66,19 @@ void Batter::update()
         else
         {
             torsoYaw = glm::mix(18.0f, -105.0f, glm::smoothstep(0.14f, 0.43f, poseTime));
-			bat.setSwinging(true);
         }
+		if (poseTime >= 0.23f)
+		{
+            bat.setSwinging(true);
+		}
+		if (poseTime >= 0.4f)
+		{
+			bat.setSwinging(false);
+		}
         if (poseTime >= 0.65f)
         {
             pose = Pose::Recovery;
             poseTime = 0.0f;
-			bat.setSwinging(false);
         }
         break;
     case Pose::Recovery:

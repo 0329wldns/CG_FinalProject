@@ -8,7 +8,7 @@ Bat::Bat()
 {
 	createCollider();
 
-	getCollider()->setScale(Vector3{ 0.1f, 0.1f, 0.1f });
+	getCollider()->setScale(Vector3{ 0.1f, 0.1f, 0.3f });
 }
 
 void Bat::setPose(const Matrix4& transform)
@@ -44,7 +44,7 @@ void Bat::render() const
 	shader.setBool("default", "useTexture", false);
 	MeshManager::getInstance().drawMesh("baseball_bat");
 
-	if (true)
+	if (swinging)
 	{
 		Matrix4 directionModel{ 1.0f };
 		Matrix4 directionModel2{ 1.0f };

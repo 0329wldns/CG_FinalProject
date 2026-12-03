@@ -63,7 +63,7 @@ Ball::Ball(float _speed, Vector3 _destination, Vector3 _midPos, PITCH_TYPE _pitc
 	getCollider()->setScale(getScale() * 2.0f);
 }
 
-Ball::Ball(float _speed, Vector3 hitPos, Vector3 _direction)
+Ball::Ball(float _speed, Vector3 hitPos, Vector3 _direction, float accuracy)
 	: speed( _speed )
 	, direction( _direction )
 	, startPos( hitPos )
@@ -72,8 +72,14 @@ Ball::Ball(float _speed, Vector3 hitPos, Vector3 _direction)
 	setPos(startPos);
 	setScale(Vector3{ 0.0365f, 0.0365f, 0.0365f });
 
-	destination = startPos + direction * 10.0f; // 임시로 10m 날아가도록 설정
+	cout << accuracy << endl;
+
+	destination = startPos + direction * 120.0f * accuracy;
+	destination.y = 0.0f;
 	midControlPoint = (startPos + destination) * 0.5f;
+	midControlPoint.y = 50.0f * accuracy;
+
+	pitchType = PITCH_TYPE::CURVE;
 
 	// 공 궤적 정점 버퍼 세팅
 	std::vector<std::array<float, 3>> trajectoryVertices;
@@ -106,7 +112,7 @@ Ball::~Ball()
 {
 	cout << "날아간 거리: " << glm::distance(Vector2(startPos.x, startPos.z), Vector2(destination.x, destination.z)) << "m" << endl;
 	cout << "걸린시간: " << accTime << "초" << endl;
-	cout << "Ball deleted" << endl;
+	cout << "구속: " << speed << "km/h" << endl;
 }
 
 void Ball::update()
@@ -187,28 +193,30 @@ void Ball::render() const
 	MeshManager::getInstance().drawCircle();
 
 	// 공 방향벡터 렌더링
-	Matrix4 directionModel{ 1.0f };
-
-	glm::vec3 fromDir{ 1.0f, 0.0f, 0.0f };
-
-	float cosTheta{ glm::clamp(glm::dot(fromDir, direction), -1.0f, 1.0f) };
-	float angleRad{ std::acos(cosTheta) };
-	glm::vec3 axis{ glm::cross(fromDir, direction) };
-
-	directionModel = glm::translate(directionModel, getPos());
-	if (glm::length(axis) > 1e-6f)
+	if (false)
 	{
-		directionModel = glm::rotate(directionModel, angleRad, glm::normalize(axis));
+		Matrix4 directionModel{ 1.0f };
+
+		glm::vec3 fromDir{ 1.0f, 0.0f, 0.0f };
+
+		float cosTheta{ glm::clamp(glm::dot(fromDir, direction), -1.0f, 1.0f) };
+		float angleRad{ std::acos(cosTheta) };
+		glm::vec3 axis{ glm::cross(fromDir, direction) };
+
+		directionModel = glm::translate(directionModel, getPos());
+		if (glm::length(axis) > 1e-6f)
+		{
+			directionModel = glm::rotate(directionModel, angleRad, glm::normalize(axis));
+		}
+		directionModel = glm::scale(directionModel, Vector3{ 1.0f, 1.0f, 1.0f });
+
+		ShaderManager::getInstance().setMat4("default", "model", directionModel);
+		ShaderManager::getInstance().setFloat("default", "transparency", 1.0f);
+		ShaderManager::getInstance().setVec3("default", "color", COLOR_BLUE);
+
+		MeshManager::getInstance().drawLine();
 	}
-	directionModel = glm::scale(directionModel, Vector3{ 1.0f, 1.0f, 1.0f });
-
-	ShaderManager::getInstance().setMat4("default", "model", directionModel);
-	ShaderManager::getInstance().setFloat("default", "transparency", 1.0f);
-	ShaderManager::getInstance().setVec3("default", "color", COLOR_BLUE);
-
-	MeshManager::getInstance().drawLine();
-
-	componantRender();
+	// componantRender();
 }
 
 void Ball::onCollisionEnter(Collider* other)
@@ -221,12 +229,15 @@ void Ball::onCollisionEnter(Collider* other)
 	{
 		Bat* bat{ static_cast<Bat*>(otherObj) };
 
-		cout << "hit" << endl;
 		deleteObject(this);
 
 		Vector3 hitPos{ getPos() };
 
-		Ball* hitBall = new Ball(30.0f, hitPos, glm::normalize(-direction + bat->getSwingDirection()));
+		Vector3 swingDirection{ bat->getSwingDirection() };
+
+		float accuracy{ glm::clamp(glm::dot(glm::normalize(Vector2{ swingDirection.x, swingDirection.z }), -glm::normalize(Vector2{ direction.x, direction.z })), 0.0f, 1.0f) };
+
+		Ball* hitBall = new Ball(20.0f, hitPos, glm::normalize(-direction + swingDirection), accuracy);
 		createObject(hitBall, OBJECT_GROUP::BALL);
 	}
 }

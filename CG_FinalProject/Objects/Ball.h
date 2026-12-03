@@ -20,7 +20,7 @@ public:
 	Ball(float _speed, Vector3 _destination, Vector3 _midPos, PITCH_TYPE _pitchType);
 
 	// 배트에 맞은 공 생성자
-	Ball(float _speed, Vector3 hitPos, Vector3 _direction);
+	Ball(float _speed, Vector3 hitPos, Vector3 _direction, float accuracy);
 	~Ball();
 
 	// 매 프레임 공의 이동 및 물리/궤적 연산 처리
