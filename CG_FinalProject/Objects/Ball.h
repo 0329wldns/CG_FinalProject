@@ -18,6 +18,7 @@ class Ball : public Object
 public:
 	// 던져진 공 생성자
 	Ball(float _speed, Vector3 _destination, Vector3 _midPos, PITCH_TYPE _pitchType);
+	Ball(float _speed, Vector3 _destination, Vector3 _midPos, PITCH_TYPE _pitchType, Vector3 releasePosition);
 
 	// 배트에 맞은 공 생성자
 	Ball(float _speed, Vector3 hitPos, Vector3 _direction, float accuracy);

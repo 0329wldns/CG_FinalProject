@@ -10,11 +10,16 @@
 #include "Objects/Bat.h"
 
 Ball::Ball(float _speed, Vector3 _destination, Vector3 _midPos, PITCH_TYPE _pitchType)
+	: Ball(_speed, _destination, _midPos, _pitchType, Vector3(0.0f, 1.7f, MOUND_Z))
+{
+}
+
+Ball::Ball(float _speed, Vector3 _destination, Vector3 _midPos, PITCH_TYPE _pitchType, Vector3 releasePosition)
 	: speed(_speed)
 	, destination(_destination)
 	, pitchType(_pitchType)
 {
-	startPos = Vector3(0.0f, 1.7f, MOUND_Z);
+	startPos = releasePosition;
 
 	setPos(startPos);
 	setScale(Vector3{ 0.0365f, 0.0365f, 0.0365f });
@@ -34,7 +39,6 @@ Ball::Ball(float _speed, Vector3 _destination, Vector3 _midPos, PITCH_TYPE _pitc
 	{
 		midControlPoint = (_midPos - ((1.0f - 0.5f) * (1.0f - 0.5f) * startPos
 			+ 0.5f * 0.5f * destination)) / (2.0f * 0.5f * (1.0f - 0.5f));
-		midControlPoint.z = MOUND_Z * 0.5f;
 
 		for (float t = 0.0f; t <= 1.0f; t += 0.02f)
 		{
