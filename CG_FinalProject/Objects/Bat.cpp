@@ -2,32 +2,37 @@
 #include "Objects/Bat.h"
 #include "Managers/MeshManager.h"
 #include "Managers/ShaderManager.h"
+#include "Constants.h"
 
 Bat::Bat()
 {
 	createCollider();
+
+	getCollider()->setScale(Vector3{ 0.1f, 0.1f, 0.1f });
 }
 
-void Bat::setPose(const Matrix4& transform, bool isSwinging)
+void Bat::setPose(const Matrix4& transform)
 {
 	model = transform;
 	setPos(Vector3(model[3]));
-	swinging = isSwinging;
 
 	Collider* col = getCollider();
 	if (col)
 	{
-		Vector3 boxScale{ getBarrelTip() - getBarrelStart() };
+		if (swinging)
+		{
+			Matrix4 colModel{ 1.0f };
+			colModel = glm::translate(colModel, hitPos);
+			colModel = glm::scale(colModel, col->getScale());
 
-		// 손잡이 기준 Y축으로 절반(0.39m) 올라간 지점이 박스 중심
-		Vector3 boxCenterOffset{ 0.0f, 0.78f * 0.7f, 0.0f };
-
-		// 배트의 회전/위치 행렬에 오프셋과 스케일 적용
-		Matrix4 colModel = model;
-		colModel = glm::translate(colModel, boxCenterOffset);
-		colModel = glm::scale(colModel, boxScale);
-		col->setModelMatrix(colModel);
+			col->setModelMatrix(colModel);
+		}
+		else
+		{
+			col->setModelMatrix(glm::scale(Matrix4{ 1.0f }, Vector3{ 0.0f, 0.0f, 0.0f }));
+		}
 	}
+	
 }
 
 void Bat::render() const
@@ -39,5 +44,40 @@ void Bat::render() const
 	shader.setBool("default", "useTexture", false);
 	MeshManager::getInstance().drawMesh("baseball_bat");
 
-	componantRender();
+	if (true)
+	{
+		Matrix4 directionModel{ 1.0f };
+		Matrix4 directionModel2{ 1.0f };
+
+		glm::vec3 fromDir{ 1.0f, 0.0f, 0.0f };
+
+		Vector3 swingDir{ getSwingDirection() };
+
+		float cosTheta{ glm::clamp(glm::dot(fromDir, swingDir), -1.0f, 1.0f) };
+		float angleRad{ std::acos(cosTheta) };
+		glm::vec3 axis{ glm::cross(fromDir, swingDir) };
+
+		directionModel = glm::translate(directionModel, getPos());
+		directionModel2 = glm::translate(directionModel2, hitPos);
+
+		if (glm::length(axis) > 1e-6f)
+		{
+			directionModel = glm::rotate(directionModel, angleRad, glm::normalize(axis));
+			directionModel2 = glm::rotate(directionModel2, angleRad, glm::normalize(axis));
+		}
+		directionModel = glm::scale(directionModel, Vector3{ 1.0f, 1.0f, 1.0f });
+		directionModel2 = glm::scale(directionModel2, Vector3{ 1.0f, 1.0f, 1.0f });
+
+		ShaderManager::getInstance().setMat4("default", "model", directionModel);
+		ShaderManager::getInstance().setFloat("default", "transparency", 1.0f);
+		ShaderManager::getInstance().setVec3("default", "color", COLOR_BLUE);
+
+		MeshManager::getInstance().drawLine();
+
+		ShaderManager::getInstance().setMat4("default", "model", directionModel2);
+
+		MeshManager::getInstance().drawLine();
+
+		componantRender();
+	}
 }

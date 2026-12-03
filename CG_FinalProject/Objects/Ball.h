@@ -30,6 +30,8 @@ public:
 	// 공 3D 메쉬(sphere) 렌더링
 	void render() const override;
 
+	void onCollisionEnter(Collider* other) override;
+
 	float getT() const { return t; }
 	Vector3 getDestination() const { return destination; }
 
@@ -61,4 +63,6 @@ private:
 
 	// 디버그용: 공이 끝까지 가는 데 걸린 시간
 	float accTime{ 0.0f };
+
+	bool isHit{ false };
 };

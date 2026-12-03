@@ -118,7 +118,7 @@ void Pitcher::update()
         {
             // 생성 이벤트가 반영되기 전 한 프레임만 릴리스 위치에 공을 그린다.
             releaseQueuedThisFrame = true;
-            createObject(new Ball(140.0f, destination, midPos, pitchType, startPos), OBJECT_GROUP::BALL);
+            createObject(new Ball(20.0f, destination, midPos, pitchType, startPos), OBJECT_GROUP::BALL);
         }
         if (deliveryTime >= deliveryEnd)
         {

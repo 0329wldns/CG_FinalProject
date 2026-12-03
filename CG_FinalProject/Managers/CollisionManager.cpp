@@ -108,16 +108,13 @@ void CollisionManager::collisionGroupUpdate(OBJECT_GROUP left, OBJECT_GROUP righ
 
 bool CollisionManager::isCollision(const Collider* leftCol, const Collider* rightCol) const
 {
-	// ?꾩옱??2D AABB 異⑸룎留?吏??
+	Vector3 halfLeft{ leftCol->getScale() * 0.5f};
+	Vector3 halfRight{ rightCol->getScale() * 0.5f };
+	Vector3 delta{ glm::abs(leftCol->getPos() - rightCol->getPos()) };
 
-	if ((leftCol->getPos().x - leftCol->getScale().x < rightCol->getPos().x + rightCol->getScale().x
-		&& leftCol->getPos().x + leftCol->getScale().x > rightCol->getPos().x - rightCol->getScale().x
-		&& leftCol->getPos().y - leftCol->getScale().y < rightCol->getPos().y + rightCol->getScale().y
-		&& leftCol->getPos().y + leftCol->getScale().y > rightCol->getPos().y - rightCol->getScale().y))
-	{
-		return true;
-	}
-	return false;
+	return (delta.x < (halfLeft.x + halfRight.x)) &&
+		(delta.y < (halfLeft.y + halfRight.y)) &&
+		(delta.z < (halfLeft.z + halfRight.z));
 }
 
 void CollisionManager::reset()

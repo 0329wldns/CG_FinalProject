@@ -43,6 +43,7 @@ void Batter::update()
         swingStartYaw = torsoYaw;
         pose = Pose::Swing;
         poseTime = 0.0f;
+        bat.setHitPos(STRIKE_ZONE::CENTER);
     }
 
     const float dt = TimeManager::getInstance().getDeltaTime();
@@ -63,11 +64,15 @@ void Batter::update()
         if (poseTime < 0.14f)
             torsoYaw = glm::mix(swingStartYaw, 18.0f, glm::smoothstep(0.0f, 0.14f, poseTime));
         else
+        {
             torsoYaw = glm::mix(18.0f, -105.0f, glm::smoothstep(0.14f, 0.43f, poseTime));
+			bat.setSwinging(true);
+        }
         if (poseTime >= 0.65f)
         {
             pose = Pose::Recovery;
             poseTime = 0.0f;
+			bat.setSwinging(false);
         }
         break;
     case Pose::Recovery:
@@ -231,7 +236,7 @@ void Batter::updatePose()
         Vector3(root * Vector4(swingDirection, 0.0f)), swingWeight));
 
     bodyPose = { hips, torso, { footTransform(-1.0f), footTransform(1.0f) } };
-    bat.setPose(alignY(grip, barrel), pose == Pose::Swing);
+    bat.setPose(alignY(grip, barrel));
 }
 
 void Batter::render() const

@@ -22,6 +22,7 @@ private:
 	};
 
 	Bat& bat;
+	Matrix4 batPose{ 1.0f };
 	BodyPose bodyPose;
 	enum class Pose { Routine, Ready, Swing, Recovery };
 	Pose pose{ Pose::Routine };

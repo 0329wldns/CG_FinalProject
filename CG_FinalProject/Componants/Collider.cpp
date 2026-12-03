@@ -19,7 +19,14 @@ Collider::Collider()
 
 void Collider::finalUpdate()
 {
-	pos = owner->getPos() + offset;
+	if (useModelMatrix)
+	{
+		pos = Vector3(modelMatrix[3]);
+	}
+	else
+	{
+		pos = owner->getPos() + offset;
+	}
 }
 
 void Collider::render()
