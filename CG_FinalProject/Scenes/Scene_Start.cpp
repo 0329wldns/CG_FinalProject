@@ -19,7 +19,7 @@
 
 namespace
 {
-const char* pauseLabels[] = { "CONTINUE", "RESTART", "EXIT" };
+const char* pauseLabels[] = { "RESUME", "RESTART", "EXIT" };
 constexpr float pauseTop = 610.0f;
 constexpr float pauseSpacing = 90.0f;
 constexpr float pausePixel = 5.0f;
