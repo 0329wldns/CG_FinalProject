@@ -282,7 +282,7 @@ void Ball::onCollisionEnter(Collider* other)
 
 		Vector3 swingDirection{ bat->getSwingDirection() };
 
-		float accuracy{ glm::clamp(glm::dot(glm::normalize(Vector2{ swingDirection.x, swingDirection.z }), -glm::normalize(Vector2{ direction.x, direction.z })), 0.0f, 1.0f) };
+		float accuracy{glm::pow(glm::clamp(glm::dot(glm::normalize(Vector2{ swingDirection.x, swingDirection.z }), -glm::normalize(Vector2{ direction.x, direction.z })), 0.0f, 1.0f), 0.5f)};
 
 		Ball* hitBall = new Ball(20.0f, hitPos, glm::normalize(-direction + swingDirection), accuracy);
 		createObject(hitBall, OBJECT_GROUP::BALL);

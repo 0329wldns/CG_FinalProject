@@ -44,7 +44,7 @@ void Bat::render() const
 	shader.setBool("default", "useTexture", false);
 	MeshManager::getInstance().drawMesh("baseball_bat");
 
-	if (false)
+	if (true)
 	{
 		Matrix4 directionModel{ 1.0f };
 		Matrix4 directionModel2{ 1.0f };

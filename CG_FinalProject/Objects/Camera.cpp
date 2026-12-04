@@ -46,7 +46,6 @@ Camera::Camera(Vector3 _pos, Vector3 _at, Vector3 _up, bool _isOrthographic)
 
 void Camera::update()
 {
-	//탑뷰모드 부분
 	auto& shader = ShaderManager::getInstance();
 	shader.useProgram("default");
 
