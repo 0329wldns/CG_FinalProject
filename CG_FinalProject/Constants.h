@@ -32,7 +32,8 @@ static const Color COLOR_WHITE{ 1.0f, 1.0f, 1.0f };
 // 등록된 씬 식별자 (새로운 씬을 만들 때 END 앞에 항목을 추가)
 enum class SCENE_TYPE
 {
-	START,		// 시작/메뉴 씬
+	START,		// 게임 화면
+	TITLE,		// 타이틀 및 모드 선택 화면
 
 	END			// 씬 개수 파악용
 };

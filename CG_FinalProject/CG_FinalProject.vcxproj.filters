@@ -96,6 +96,9 @@
     <ClCompile Include="Scenes\Scene_Start.cpp">
       <Filter>소스 파일\Scenes</Filter>
     </ClCompile>
+    <ClCompile Include="Scenes\Scene_Title.cpp">
+      <Filter>소스 파일\Scenes</Filter>
+    </ClCompile>
     <ClCompile Include="Objects\Ball.cpp">
       <Filter>소스 파일\Objects</Filter>
     </ClCompile>
@@ -176,6 +179,9 @@
     <ClInclude Include="Scenes\Scene_Start.h">
       <Filter>헤더 파일\Scenes</Filter>
     </ClInclude>
+    <ClInclude Include="Scenes\Scene_Title.h">
+      <Filter>헤더 파일\Scenes</Filter>
+    </ClInclude>
     <ClInclude Include="Objects\Object.h">
       <Filter>헤더 파일\Objects</Filter>
     </ClInclude>
@@ -201,6 +207,9 @@
       <Filter>헤더 파일\UI</Filter>
     </ClInclude>
     <ClInclude Include="UI\ScoreBoard.h">
+      <Filter>헤더 파일\UI</Filter>
+    </ClInclude>
+    <ClInclude Include="UI\PixelText.h">
       <Filter>헤더 파일\UI</Filter>
     </ClInclude>
     <ClInclude Include="Managers\CameraManager.h">

@@ -17,6 +17,7 @@ public:
 	// 오브젝트 업데이트를 포함하므로 기본 구현 제공
 	// 만약 씬 만의 로직이 필요할 경우 override한 함수에서 Scene::update() 호출 후 추가 로직 구현
 	virtual void update();
+	virtual bool isPaused() const { return false; }
 
 	// 충돌 처리 및 오브젝트 업데이트 후 처리
 	void finalUpdate();

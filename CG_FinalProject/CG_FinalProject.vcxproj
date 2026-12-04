@@ -167,6 +167,7 @@
     <ClCompile Include="Scenes\Scene.cpp" />
     <ClCompile Include="Managers\SceneManager.cpp" />
     <ClCompile Include="Scenes\Scene_Start.cpp" />
+    <ClCompile Include="Scenes\Scene_Title.cpp" />
     <ClCompile Include="Managers\ShaderManager.cpp" />
     <ClCompile Include="Managers\TimeManager.cpp" />
     <ClCompile Include="UI\MousePointer.cpp" />
@@ -196,12 +197,14 @@
     <ClInclude Include="Scenes\Scene.h" />
     <ClInclude Include="Managers\SceneManager.h" />
     <ClInclude Include="Scenes\Scene_Start.h" />
+    <ClInclude Include="Scenes\Scene_Title.h" />
     <ClInclude Include="Managers\ShaderManager.h" />
     <ClInclude Include="Singleton.h" />
     <ClInclude Include="Constants.h" />
     <ClInclude Include="Managers\TimeManager.h" />
     <ClInclude Include="UI\MousePointer.h" />
     <ClInclude Include="UI\ScoreBoard.h" />
+    <ClInclude Include="UI\PixelText.h" />
     <ClInclude Include="UI\Park.h" />
     <ClInclude Include="UI\Sky.h" />
   </ItemGroup>

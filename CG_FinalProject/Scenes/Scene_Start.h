@@ -22,6 +22,7 @@ public:
 
 	// 씬 로직 업데이트 (오브젝트 업데이트를 위해 내부에서 Scene::update() 호출 필수)
 	void update() override;
+	bool isPaused() const override { return paused || restarting; }
 
 	// 시작 화면 배경 그리기
 	void drawBG() const override;
@@ -39,6 +40,11 @@ public:
 	void setCamera(const string& name);
 
 private:
+	void processPauseInput();
+	bool paused{ false };
+	bool restarting{ false };
+	int pauseChoice{ 0 };
+	Vector2 previousPauseMouse{ -1.0f,-1.0f };
 	Sky sky;
 	map<string, Camera*> cameras;	// 카메라를 이름, Camera 포인터로 매핑
 	Ball* ball;

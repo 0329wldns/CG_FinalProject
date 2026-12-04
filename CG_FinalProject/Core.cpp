@@ -86,8 +86,11 @@ void Core::progress()
 	KeyManager::getInstance().update();
 	SceneManager::getInstance().update();
 	
-	finalUpdate();
-	CollisionManager::getInstance().update();
+	if (!SceneManager::getInstance().getCurScene()->isPaused())
+	{
+		finalUpdate();
+		CollisionManager::getInstance().update();
+	}
 
 	render();
 

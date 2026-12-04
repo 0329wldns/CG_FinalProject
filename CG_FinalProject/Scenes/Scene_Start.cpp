@@ -14,16 +14,62 @@
 #include "Managers/GameManager.h"
 #include "UI/ScoreBoard.h"
 #include "Managers/TimeManager.h"
+#include "UI/PixelText.h"
+#include "Core.h"
+
+namespace
+{
+const char* pauseLabels[] = { "CONTINUE", "RESTART", "EXIT" };
+constexpr float pauseTop = 610.0f;
+constexpr float pauseSpacing = 90.0f;
+constexpr float pausePixel = 5.0f;
+
+int pauseHovered(const Vector2& mouse)
+{
+	for (int i = 0; i < 3; ++i)
+	{
+		const float top = pauseTop - i * pauseSpacing;
+		const float halfWidth = float(std::string(pauseLabels[i]).size()) * 6 * pausePixel * .5f;
+		if (mouse.x >= SCREEN_WIDTH * .5f - halfWidth - 24
+			&& mouse.x <= SCREEN_WIDTH * .5f + halfWidth + 24
+			&& mouse.y >= top - 7 * pausePixel - 12 && mouse.y <= top + 12)
+			return i;
+	}
+	return -1;
+}
+
+class PauseMenu : public Object
+{
+public:
+	PauseMenu(const bool& paused, const int& choice) : paused(paused), choice(choice) {}
+	void update() override {}
+	void render() const override
+	{
+		if (!paused) return;
+		// Solid simple backdrop so the menu stays readable without blending setup.
+		PixelText::pixelQuad(SCREEN_WIDTH * .5f, 550, 600, 450, Vector3{ .08f });
+		const auto centered = [](const std::string& label, float top, float size,
+			const Vector3& color) {
+			const float x = (SCREEN_WIDTH - float(label.size()) * 6 * size) * .5f;
+			PixelText::draw(label, x, top, size, color);
+		};
+		centered("PAUSED", 730, 7, Vector3{ 1.0f });
+		for (int i = 0; i < 3; ++i)
+		{
+			const Vector3 color = i == choice ? Vector3{ 1,.88f,.12f } : Vector3{ 1.0f };
+			centered(pauseLabels[i], pauseTop - i * pauseSpacing, pausePixel, color);
+		}
+		centered("ESC - CONTINUE", 310, 2, Vector3{ 1.0f });
+	}
+private:
+	const bool& paused;
+	const int& choice;
+};
+}
 
 void Scene_Start::processKeyInput()
 {
 	KeyManager& keyManager{ KeyManager::getInstance() };
-
-	// 종료
-	if (keyManager.getKeyState(KEY::ESC) == KEY_STATE::TAP)
-	{
-		glfwSetWindowShouldClose(Core::getInstance().getWindow(), true);
-	}
 
 	// 디버그용 키
 	if (keyManager.getKeyState(KEY::F1) == KEY_STATE::TAP)
@@ -102,9 +148,61 @@ Vector3 Scene_Start::getWorldMousePos() const
 
 void Scene_Start::update()
 {	
+	if (restarting) return;
+	if (KeyManager::getInstance().getKeyState(KEY::ESC) == KEY_STATE::TAP)
+	{
+		paused = !paused;
+		pauseChoice = 0;
+		previousPauseMouse = KeyManager::getInstance().getMousePos();
+		return;
+	}
+	if (paused)
+	{
+		processPauseInput();
+		return;
+	}
 	GameManager::getInstance().update(TimeManager::getInstance().getDeltaTime());
 	Scene::update();
 
+}
+
+void Scene_Start::processPauseInput()
+{
+	auto& keys = KeyManager::getInstance();
+	auto* window = Core::getInstance().getWindow();
+	int width{}, height{};
+	double cursorX{}, cursorY{};
+	glfwGetWindowSize(window, &width, &height);
+	glfwGetCursorPos(window, &cursorX, &cursorY);
+	const Vector2 mouse = width > 0 && height > 0
+		? Vector2{ float(cursorX / width * SCREEN_WIDTH),
+			float((1.0 - cursorY / height) * SCREEN_HEIGHT) }
+		: Vector2{ -1.0f,-1.0f };
+	const int hovered = pauseHovered(mouse);
+	const bool clicked = hovered >= 0 && keys.getKeyState(KEY::MOUSE_L) == KEY_STATE::TAP;
+	if (hovered >= 0 && (mouse != previousPauseMouse || clicked))
+		pauseChoice = hovered;
+	previousPauseMouse = mouse;
+	if (keys.getKeyState(KEY::UP) == KEY_STATE::TAP)
+		pauseChoice = (pauseChoice + 2) % 3;
+	if (keys.getKeyState(KEY::DOWN) == KEY_STATE::TAP)
+		pauseChoice = (pauseChoice + 1) % 3;
+	if (clicked) pauseChoice = hovered;
+	if (!clicked && keys.getKeyState(KEY::ENTER) != KEY_STATE::TAP)
+		return;
+
+	if (pauseChoice == 0)
+		paused = false;
+	else if (pauseChoice == 1)
+	{
+		restarting = true;
+		changeScene(SCENE_TYPE::START);
+	}
+	else
+	{
+		restarting = true;
+		changeScene(SCENE_TYPE::TITLE);
+	}
 }
 
 void Scene_Start::drawBG() const
@@ -121,9 +219,13 @@ void Scene_Start::drawBG() const
 
 void Scene_Start::enter()
 {
-	// 모드 선택 화면을 연결하기 전까지 사용할 임시 시작 설정
-	GameManager::getInstance().init(GAME_MODE::PITCHER, DIFFICULTY::EASY);
+	paused = false;
+	restarting = false;
+	pauseChoice = 0;
+	auto& game = GameManager::getInstance();
+	game.init(game.getGameMode(), game.getDifficulty());
 	createUI(new ScoreBoard(), UI_GROUP::DEFAULT);
+	createUI(new PauseMenu(paused, pauseChoice), UI_GROUP::BUTTON);
 
 	// 스트라이크 존
 	StrikeZone* strikeZone = new StrikeZone();
@@ -156,13 +258,15 @@ void Scene_Start::enter()
 	addCamera("batter", batterViewCamera);
 	addCamera("pitcher", pitcherViewCamera);
 
-	setCamera("pitcher");
+	setCamera(GameManager::getInstance().getGameMode() == GAME_MODE::PITCHER
+		? "pitcher" : "batter");
 
 	CollisionManager::getInstance().checkCollisionGroup(OBJECT_GROUP::BALL, OBJECT_GROUP::BAT);
 }
 
 void Scene_Start::exit()
 {
+	CollisionManager::getInstance().reset();
 	reset();
 
 	cameras.clear();
