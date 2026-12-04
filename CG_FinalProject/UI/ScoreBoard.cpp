@@ -13,13 +13,14 @@ const Vector3 muted{ .52f,.60f,.70f };
 const Vector3 green{ .22f,.86f,.48f };
 const Vector3 yellow{ 1.0f,.76f,.22f };
 
-void shape(float x, float y, float w, float h, const Vector3& color, bool circle = false)
+void shape(float x, float y, float w, float h, const Vector3& color,
+    bool circle = false, float opacity = 1.0f)
 {
     auto& shader = ShaderManager::getInstance();
     shader.setMat4("UI", "model", glm::scale(glm::translate(Matrix4{ 1.0f },
         Vector3{ x,y,0 }), Vector3{ w,h,1 }));
     shader.setVec3("UI", "color", color);
-    shader.setFloat("UI", "transparency", 1.0f);
+    shader.setFloat("UI", "transparency", opacity);
     if (circle) MeshManager::getInstance().drawCircle();
     else MeshManager::getInstance().drawQuad();
 }
@@ -47,7 +48,7 @@ void ScoreBoard::render() const
     const int player = pitching ? game.getPitcherScore() : game.getBatterScore();
     const int cpu = pitching ? game.getBatterScore() : game.getPitcherScore();
     const float top = float(SCREEN_HEIGHT) - 28;
-    shape(264, top - 154, 480, 308, Vector3{ .035f,.055f,.09f });
+    shape(264, top - 154, 480, 308, Vector3{ .035f,.055f,.09f }, false, .4f);
     shape(27, top - 154, 6, 308, green);
     PixelText::draw(pitching ? "PITCHER" : "BATTER", 48, top - 18, 2, muted);
     PixelText::draw(game.getDifficulty() == DIFFICULTY::EASY ? "EASY" : "HARD",
