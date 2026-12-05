@@ -23,6 +23,63 @@ const char* pauseLabels[] = { "RESUME", "RESTART", "EXIT" };
 constexpr float pauseTop = 610.0f;
 constexpr float pauseSpacing = 90.0f;
 constexpr float pausePixel = 5.0f;
+const char* resultLabels[] = { "PLAY AGAIN", "TITLE" };
+constexpr float resultTop = 445.0f;
+constexpr float resultSpacing = 85.0f;
+
+int resultHovered(const Vector2& mouse)
+{
+	for (int i = 0; i < 2; ++i)
+	{
+		const float top = resultTop - i * resultSpacing;
+		const float halfWidth = float(std::string(resultLabels[i]).size()) * 15.0f;
+		if (mouse.x >= SCREEN_WIDTH * .5f - halfWidth - 24
+			&& mouse.x <= SCREEN_WIDTH * .5f + halfWidth + 24
+			&& mouse.y >= top - 47 && mouse.y <= top + 12)
+			return i;
+	}
+	return -1;
+}
+
+class ResultMenu : public Object
+{
+public:
+	explicit ResultMenu(const int& choice) : choice(choice) {}
+	void update() override {}
+	void render() const override
+	{
+		const auto& game = GameManager::getInstance();
+		if (game.getGameState() != GAME_STATE::GAME_OVER) return;
+		const bool pitching = game.getGameMode() == GAME_MODE::PITCHER;
+		const int player = pitching ? game.getPitcherScore() : game.getBatterScore();
+		const int cpu = pitching ? game.getBatterScore() : game.getPitcherScore();
+		const Vector3 white{ 1.0f }, yellow{ 1.0f,.88f,.12f };
+		PixelText::pixelQuad(SCREEN_WIDTH * .5f, 540, 760, 590, Vector3{ .08f });
+		const auto centered = [](const std::string& label, float top, float size,
+			const Vector3& color) {
+			PixelText::draw(label, (SCREEN_WIDTH - float(label.size()) * 6 * size) * .5f,
+				top, size, color);
+		};
+		centered("FINAL RESULT", 795, 5, white);
+		centered(player > cpu ? "VICTORY" : player < cpu ? "DEFEAT" : "DRAW",
+			730, 8, yellow);
+		const std::string mode = pitching ? "PITCHER" : "BATTER";
+		centered(mode + (game.getDifficulty() == DIFFICULTY::EASY ? " - EASY" : " - HARD"),
+			640, 3, white);
+		centered("PLAYER     CPU", 592, 3, white);
+		centered(std::to_string(player) + " - " + std::to_string(cpu), 550, 7, white);
+		for (int i = 0; i < 2; ++i)
+		{
+			const float y = resultTop - i * resultSpacing;
+			centered(resultLabels[i], y, 5, i == choice ? yellow : white);
+			if (i == choice)
+				PixelText::pixelQuad(SCREEN_WIDTH * .5f - 215, y - 17, 10, 10, yellow);
+		}
+		centered("ARROWS ENTER OR MOUSE CLICK", 285, 2, white);
+	}
+private:
+	const int& choice;
+};
 
 int pauseHovered(const Vector2& mouse)
 {
@@ -149,6 +206,18 @@ Vector3 Scene_Start::getWorldMousePos() const
 void Scene_Start::update()
 {	
 	if (restarting) return;
+	auto& game = GameManager::getInstance();
+	if (game.getGameState() == GAME_STATE::GAME_OVER)
+	{
+		if (!finished)
+		{
+			finished = true;
+			paused = false;
+			return;
+		}
+		processResultInput();
+		return;
+	}
 	if (KeyManager::getInstance().getKeyState(KEY::ESC) == KEY_STATE::TAP)
 	{
 		paused = !paused;
@@ -161,9 +230,44 @@ void Scene_Start::update()
 		processPauseInput();
 		return;
 	}
-	GameManager::getInstance().update(TimeManager::getInstance().getDeltaTime());
+	game.update(TimeManager::getInstance().getDeltaTime());
+	if (game.getGameState() == GAME_STATE::GAME_OVER)
+	{
+		finished = true;
+		paused = false;
+		return;
+	}
 	Scene::update();
 
+}
+
+void Scene_Start::processResultInput()
+{
+	auto& keys = KeyManager::getInstance();
+	auto* window = Core::getInstance().getWindow();
+	int width{}, height{};
+	double cursorX{}, cursorY{};
+	glfwGetWindowSize(window, &width, &height);
+	glfwGetCursorPos(window, &cursorX, &cursorY);
+	const Vector2 mouse = width > 0 && height > 0
+		? Vector2{ float(cursorX / width * SCREEN_WIDTH),
+			float((1.0 - cursorY / height) * SCREEN_HEIGHT) }
+		: Vector2{ -1.0f,-1.0f };
+	const int hovered = resultHovered(mouse);
+	const bool clicked = hovered >= 0 && keys.getKeyState(KEY::MOUSE_L) == KEY_STATE::TAP;
+	if (hovered >= 0 && (mouse != previousResultMouse || clicked))
+		resultChoice = hovered;
+	previousResultMouse = mouse;
+	if (keys.getKeyState(KEY::UP) == KEY_STATE::TAP
+		|| keys.getKeyState(KEY::DOWN) == KEY_STATE::TAP)
+		resultChoice = 1 - resultChoice;
+	if (clicked) resultChoice = hovered;
+	const bool back = keys.getKeyState(KEY::ESC) == KEY_STATE::TAP;
+	if (!clicked && !back && keys.getKeyState(KEY::ENTER) != KEY_STATE::TAP)
+		return;
+
+	restarting = true;
+	changeScene(back || resultChoice == 1 ? SCENE_TYPE::TITLE : SCENE_TYPE::START);
 }
 
 void Scene_Start::processPauseInput()
@@ -219,6 +323,9 @@ void Scene_Start::drawBG() const
 
 void Scene_Start::enter()
 {
+	finished = false;
+	resultChoice = 0;
+	previousResultMouse = Vector2{ -1.0f,-1.0f };
 	paused = false;
 	restarting = false;
 	pauseChoice = 0;
@@ -226,6 +333,7 @@ void Scene_Start::enter()
 	game.init(game.getGameMode(), game.getDifficulty());
 	createUI(new ScoreBoard(), UI_GROUP::DEFAULT);
 	createUI(new PauseMenu(paused, pauseChoice), UI_GROUP::BUTTON);
+	createUI(new ResultMenu(resultChoice), UI_GROUP::BUTTON);
 
 	// 스트라이크 존
 	StrikeZone* strikeZone = new StrikeZone();

@@ -22,7 +22,7 @@ public:
 
 	// 씬 로직 업데이트 (오브젝트 업데이트를 위해 내부에서 Scene::update() 호출 필수)
 	void update() override;
-	bool isPaused() const override { return paused || restarting; }
+	bool isPaused() const override { return paused || restarting || finished; }
 
 	// 시작 화면 배경 그리기
 	void drawBG() const override;
@@ -41,6 +41,10 @@ public:
 
 private:
 	void processPauseInput();
+	void processResultInput();
+	bool finished{ false };
+	int resultChoice{ 0 };
+	Vector2 previousResultMouse{ -1.0f,-1.0f };
 	bool paused{ false };
 	bool restarting{ false };
 	int pauseChoice{ 0 };
