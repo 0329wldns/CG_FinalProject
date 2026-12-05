@@ -200,6 +200,8 @@ void Ball::update()
 void Ball::render() const
 {
 	Scene_Start* curScene{ static_cast<Scene_Start*>(SceneManager::getInstance().getCurScene()) };
+	Vector3 myPos{ getPos() };
+	Vector3 myScale{ getScale() };
 
 	// 공 궤적 렌더링
 	if (curScene->isShowTrajectory() || isFlying)
@@ -215,7 +217,7 @@ void Ball::render() const
 	// 공 렌더링
 	Matrix4 ballModel{ 1.0f };
 
-	ballModel = glm::translate(ballModel, getPos());
+	ballModel = glm::translate(ballModel, myPos);
 	ballModel = glm::scale(ballModel, getScale());
 
 	ShaderManager::getInstance().setMat4("default", "model", ballModel);
@@ -224,12 +226,24 @@ void Ball::render() const
 
 	MeshManager::getInstance().drawMesh("sphere");
 
+	// 공 윤곽선 랜더링
+	Matrix4 outlineModel{ 1.0f };
+
+	outlineModel = glm::translate(outlineModel, myPos);
+	outlineModel = glm::scale(outlineModel, myScale);
+
+	ShaderManager::getInstance().setMat4("default", "model", outlineModel);
+	ShaderManager::getInstance().setFloat("default", "transparency", 1.0f);
+	ShaderManager::getInstance().setVec3("default", "color", COLOR_BLACK);
+
+	MeshManager::getInstance().drawCircle(true);
+
 	// 공 그림자 렌더링
 	Matrix4 shadowModel{ 1.0f };
 
-	shadowModel = glm::translate(shadowModel, Vector3{ getPos().x, 0.01f, getPos().z });
+	shadowModel = glm::translate(shadowModel, Vector3{ myPos.x, 0.01f, myPos.z });
 	shadowModel = glm::rotate(shadowModel, glm::radians(-90.0f), Vector3{ 1.0f, 0.0f, 0.0f });
-	shadowModel = glm::scale(shadowModel, getScale());
+	shadowModel = glm::scale(shadowModel, myScale);
 
 	ShaderManager::getInstance().setMat4("default", "model", shadowModel);
 	ShaderManager::getInstance().setFloat("default", "transparency", 0.5f);
@@ -242,7 +256,7 @@ void Ball::render() const
 	{
 		Matrix4 destinationModel{ 1.0f };
 		destinationModel = glm::translate(destinationModel, destination);
-		destinationModel = glm::scale(destinationModel, getScale());
+		destinationModel = glm::scale(destinationModel, myScale);
 		ShaderManager::getInstance().setMat4("default", "model", destinationModel);
 		ShaderManager::getInstance().setFloat("default", "transparency", 0.5f);
 		ShaderManager::getInstance().setVec3("default", "color", COLOR_YELLOW);
