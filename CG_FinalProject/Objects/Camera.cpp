@@ -54,15 +54,29 @@ void Camera::update()
 
 	Vector3 myPos{ getPos() };
 
+	float dt{ TimeManager::getInstance().getDeltaTime() };
 	if (target)
 	{
-		float dt{ TimeManager::getInstance().getDeltaTime() };
-
 		at = target->getPos();
 
-		if (useZoom)
+		if (zoomIn)
 		{
 			fovy = glm::max(fovy - dt * 30.0f, 5.0f);
+		}
+		else
+		{
+			fovy = glm::min(fovy + dt * 30.0f, FOVY);
+		}
+	}
+	else
+	{
+		waitTime -= dt;
+
+		if (waitTime <= 0.0f)
+		{
+			at = oldAt;
+			fovy = oldFovy;
+			zoomIn = false;
 		}
 	}
 
@@ -98,13 +112,11 @@ void Camera::setTarget(Object* _target, bool _useZoom)
 		target = _target;
 		oldAt = at;
 		oldFovy = fovy;
-		useZoom = _useZoom;
+		zoomIn = _useZoom;
 	}
 	else
 	{
 		target = nullptr;
-		at = oldAt;
-		fovy = oldFovy;
-		useZoom = false;
+		waitTime = 1.0f;
 	}
 }

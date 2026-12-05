@@ -192,6 +192,11 @@ void Ball::update()
 		return;
 	}
 
+	if (isFlying && t >= 0.9f)
+	{
+		Camera::getCurCamera()->setZoomIn(false);
+	}
+
 	setPos( myPos );
 }
 
@@ -335,7 +340,6 @@ void Ball::onCollisionEnter(Collider* other)
 		float posAccuracy{ glm::max(0.0f, 1.0f - distance / maxDistance) };
 		float posWeight{ 0.5f };
 
-		cout << "가능한 최대 거리: " << maxDistance << ", 실제 거리: " << distance << endl;
 		cout << "위치 정확도: " << posAccuracy * 100.0f << "%, 방향 정확도 : " << dirAccuracy * 100.0f << "%" << endl;
 
 		float accuracy{ dirAccuracy * posAccuracy };

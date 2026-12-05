@@ -22,6 +22,7 @@ public:
 	void useCamera() { curCamera = this; }	// 자신을 현재 카메라로 설정
 
 	void setTarget(Object* _target, bool _useZoom = false);
+	void setZoomIn(bool _zoomIn) { zoomIn = _zoomIn; }
 
 	float getFovy() const { return fovy; }
 	bool getIsOrthographic() const { return isOrthographic; }
@@ -44,5 +45,6 @@ private:
 	bool isOrthographic{ false };	// 직교 투영 여부
 
 	Object* target{ nullptr };	// 카메라가 따라갈 대상 오브젝트
-	bool useZoom{ false };	// 카메라가 타겟을 따라가면서 줌인/아웃을 할지 여부
+	bool zoomIn{ false };	// true: 줌인, false: 줌아웃
+	float waitTime{ 0.0f };	// 타겟이 nullptr이 된 후 원래 위치로 돌아가기까지의 대기 시간
 };
