@@ -90,7 +90,7 @@ Ball::Ball(Vector3 hitPos, Vector3 _direction, float accuracy)
 	pitchType = isGoodHit ? PITCH_TYPE::CURVE : PITCH_TYPE::STRAIGHT;
 
 	float distance{ glm::distance(startPos, destination) };
-	speed = 33.0f + 100.0f * glm::pow((1 - distance / maxDistance), 2.0f);
+	speed = 18.0f + 115.0f * glm::pow(glm::max(0.0f, 1.0f - distance / maxDistance), 4.0f);
 
 	// 공 궤적 정점 버퍼 세팅
 	std::vector<std::array<float, 3>> trajectoryVertices;
@@ -133,14 +133,18 @@ Ball::Ball(Vector3 hitPos, Vector3 _direction, float accuracy)
 
 Ball::~Ball()
 {
-	cout << "날아간 거리: " << glm::distance(Vector2(startPos.x, startPos.z), Vector2(destination.x, destination.z)) << "m" << endl;
-	cout << "걸린시간: " << accTime << "초" << endl;
-	cout << "구속: " << speed << "km/h" << endl;
-
 	if (isFlying)
 	{
 		Camera::getCurCamera()->setTarget(nullptr);
+
+		cout << "날아간 거리: " << glm::distance(Vector2(startPos.x, startPos.z), Vector2(destination.x, destination.z)) << "m" << endl;
+		cout << "채공 시간: " << accTime << "초" << endl;
 	}
+	else
+	{
+		cout << "구속: " << speed << "km/h" << endl;
+	}
+	cout << "===============================" << endl;
 }
 
 void Ball::update()
