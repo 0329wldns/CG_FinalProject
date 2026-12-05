@@ -80,8 +80,6 @@ Ball::Ball(Vector3 hitPos, Vector3 _direction, float accuracy)
 
 	speed = 15.0f + 40.0f * (1 - accuracy);
 
-	cout << "정확도: " << accuracy << endl;
-
 	destination = startPos + direction * 120.0f * accuracy;
 	destination.y = 0.0f;
 	midControlPoint = (startPos + destination) * 0.5f;
@@ -296,7 +294,7 @@ void Ball::render() const
 
 		MeshManager::getInstance().drawLine();
 	}
-	// componantRender();
+	componantRender();
 }
 
 void Ball::onCollisionEnter(Collider* other)
@@ -308,6 +306,7 @@ void Ball::onCollisionEnter(Collider* other)
 	if (dynamic_cast<Bat*>(otherObj))
 	{
 		Bat* bat{ static_cast<Bat*>(otherObj) };// Bat 객체로 캐스팅
+		Vector3 otherPos{ other->getPos() };
 
 		auto& game = GameManager::getInstance(); // GameManager 인스턴스 가져오기
 		if (game.getGameState() != GAME_STATE::PITCHING) // 투구 상태가 아닐 경우 진행하지 않는다
@@ -319,11 +318,26 @@ void Ball::onCollisionEnter(Collider* other)
 
 		deleteObject(this); // 공 삭제
 
-		Vector3 hitPos{ getPos() };
+		Vector3 hitPos{ getCollider()->getPos() };
 
 		Vector3 swingDirection{ bat->getSwingDirection() };
 
-		float accuracy{glm::pow(glm::max(0.0f, glm::dot(glm::normalize(Vector2{ swingDirection.x, swingDirection.z }), -glm::normalize(Vector2{ direction.x, direction.z }))), 2.0f)};
+		float dirAccuracy{ glm::pow(glm::max(0.0f, glm::dot(glm::normalize(Vector2{ swingDirection.x, swingDirection.z }), -glm::normalize(Vector2{ direction.x, direction.z }))), 2.0f) };
+
+		Vector3 myScale{ getCollider()->getScale() };
+		Vector3 otherScale{ other->getScale() };
+
+		float maxDistance{ glm::length(Vector2(myScale.x, myScale.y) / 2.0f) + glm::length(Vector2(otherScale.x, otherScale.y) / 2.0f) };
+		float distance{ glm::distance(Vector2{ hitPos.x, hitPos.y }, Vector2{ otherPos.x, otherPos.y }) };
+		float posAccuracy{ glm::max(0.0f, 1.0f - distance / maxDistance) };
+		float posWeight{ 0.5f };
+
+		cout << "가능한 최대 거리: " << maxDistance << ", 실제 거리: " << distance << endl;
+		cout << "위치 정확도: " << posAccuracy * 100.0f << "%, 방향 정확도 : " << dirAccuracy * 100.0f << "%" << endl;
+
+		float accuracy{ dirAccuracy * (1 - posWeight) + posAccuracy * posWeight };
+
+		cout << "정확도: " << accuracy * 100.0f << "%" << endl;
 
 		Ball* hitBall = new Ball(hitPos, glm::normalize(-direction + swingDirection), accuracy);
 		createObject(hitBall, OBJECT_GROUP::BALL);
