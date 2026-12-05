@@ -18,6 +18,12 @@ void Park::render() const
 
 	if (startScene && !startScene->isShowBG()) return;
 
+	const Vector3 start{ 1.02f, 0.01f, -1.02f };
+	const float baseAxisOffset = FIELD::BASE_AXIS_OFFSET;
+	const float poleAxisOffset = 70.0f;
+	const Vector3 baseEnd{ baseAxisOffset, 0.01f, -baseAxisOffset };
+	const Vector3 foulLineEnd{ poleAxisOffset, 0.01f, -poleAxisOffset };
+
 	//잔디 평면 추가 
 	Matrix4 model{ 1.0f };
 	model = glm::translate(model, Vector3{ 0.0f, 0.0f, 0.0f });
@@ -29,6 +35,16 @@ void Park::render() const
 	shader.setFloat("default", "transparency", 1.0f);
 
 	MeshManager::getInstance().drawMesh("cube");
+
+	// 안타 판정기준 선
+	Matrix4 dirtInfieldModel = glm::translate(Matrix4{ 1.0f }, Vector3{ 0.0f, 0.01f, 0.0f });
+	dirtInfieldModel = glm::rotate(dirtInfieldModel, glm::radians(-90.0f), Vector3{ 1.0f, 0.0f, 0.0f });
+	dirtInfieldModel = glm::scale(dirtInfieldModel, Vector3{ baseEnd.x * 2.0f, baseEnd.z * 2.0f, 1.0f });
+
+	shader.setMat4("default", "model", dirtInfieldModel);
+	shader.setVec3("default", "color", COLOR_WHITE);
+
+	MeshManager::getInstance().drawCircle(true);
 
 	// 홈플레이트와 양쪽 타자석을 감싸는 흙 바닥
 	Matrix4 dirtModel = glm::translate(Matrix4{ 1.0f }, Vector3{ 0.0f, 0.006f, -0.4f });
@@ -86,11 +102,6 @@ void Park::render() const
 	}
 
 	//파울라인 추가
-	const Vector3 start{ 1.02f, 0.01f, -1.02f };
-	const float baseAxisOffset = FIELD::BASE_AXIS_OFFSET;
-	const float poleAxisOffset = 70.0f;
-	const Vector3 baseEnd{ baseAxisOffset, 0.01f, -baseAxisOffset };
-	const Vector3 foulLineEnd{ poleAxisOffset, 0.01f, -poleAxisOffset };
 
 	for (const float side : { 1.0f, -1.0f }) // 오른쪽과 왼쪽 파울라인을 그리기 위해 side를 1.0f와 -1.0f로 설정
 	{
