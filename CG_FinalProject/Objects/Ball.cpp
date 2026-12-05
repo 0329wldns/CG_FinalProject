@@ -228,8 +228,17 @@ void Ball::render() const
 
 	// 공 윤곽선 랜더링
 	Matrix4 outlineModel{ 1.0f };
+	Camera* curCamera{ Camera::getCurCamera() };
+	Matrix4 viewMatrix{ curCamera->getViewMatrix() };
+	Matrix4 billboardMatrix{ 1.0f };
+
+	billboardMatrix = glm::inverse(viewMatrix);
+	billboardMatrix[3][0] = 0.0f;
+	billboardMatrix[3][1] = 0.0f;
+	billboardMatrix[3][2] = 0.0f;
 
 	outlineModel = glm::translate(outlineModel, myPos);
+	outlineModel = outlineModel * billboardMatrix;
 	outlineModel = glm::scale(outlineModel, myScale);
 
 	ShaderManager::getInstance().setMat4("default", "model", outlineModel);
