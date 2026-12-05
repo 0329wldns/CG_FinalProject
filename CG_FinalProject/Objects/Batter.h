@@ -13,6 +13,7 @@ public:
 	// const ovverride는 이 함수가 상속받은 클래스에서 재정의되었음을 나타내며, const는 이 함수가 객체의 상태를 변경하지 않음을 나타냅니다.
 private:
 	void updatePose();
+	void updateAI();
 
 	struct BodyPose
 	{
@@ -29,4 +30,8 @@ private:
 	float poseTime{ 0.0f };
 	float torsoYaw{ 0.0f };
 	float swingStartYaw{ 0.0f };
+	bool aiTimingChosen{ false };
+	float aiSwingLeadTime{ 0.32f };
+	Vector3 aiAimPosition{};
+	bool aiWillSwing{ true };
 };
