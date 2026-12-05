@@ -78,26 +78,43 @@ Ball::Ball(Vector3 hitPos, Vector3 _direction, float accuracy)
 	setPos(startPos);
 	setScale(Vector3{ 0.0365f, 0.0365f, 0.0365f });
 
-	speed = 15.0f + 40.0f * (1 - accuracy);
+	const static float maxDistance{ 120.0f };
 
-	destination = startPos + direction * 120.0f * accuracy;
+	destination = startPos + direction * maxDistance * accuracy;
 	destination.y = 0.0f;
 	midControlPoint = (startPos + destination) * 0.5f;
 	midControlPoint.y = 50.0f * accuracy;
 
-	pitchType = PITCH_TYPE::CURVE;
+	bool isGoodHit{ accuracy >= 0.2f };
+
+	pitchType = isGoodHit ? PITCH_TYPE::CURVE : PITCH_TYPE::STRAIGHT;
+
+	float distance{ glm::distance(startPos, destination) };
+	speed = 33.0f + 100.0f * glm::pow((1 - distance / maxDistance), 2.0f);
 
 	// 공 궤적 정점 버퍼 세팅
 	std::vector<std::array<float, 3>> trajectoryVertices;
 	trajectoryVertices.reserve(50);
 
-	for (float t = 0.0f; t <= 1.0f; t += 0.02f)
+	if (pitchType == PITCH_TYPE::STRAIGHT)
 	{
-		Vector3 pos{ (1.0f - t) * (1.0f - t) * startPos
-			+ 2.0f * (1.0f - t) * t * midControlPoint
-			+ t * t * destination };
+		for (float t = 0.0f; t <= 1.0f; t += 0.02f)
+		{
+			Vector3 pos{ (1.0f - t) * startPos + t * destination };
 
-		trajectoryVertices.push_back({ pos.x, pos.y, pos.z });
+			trajectoryVertices.push_back({ pos.x, pos.y, pos.z });
+		}
+	}
+	else
+	{
+		for (float t = 0.0f; t <= 1.0f; t += 0.02f)
+		{
+			Vector3 pos{ (1.0f - t) * (1.0f - t) * startPos
+				+ 2.0f * (1.0f - t) * t * midControlPoint
+				+ t * t * destination };
+
+			trajectoryVertices.push_back({ pos.x, pos.y, pos.z });
+		}
 	}
 
 	glGenVertexArrays(1, &trajectoryVAO);
@@ -335,10 +352,9 @@ void Ball::onCollisionEnter(Collider* other)
 		Vector3 myScale{ getCollider()->getScale() };
 		Vector3 otherScale{ other->getScale() };
 
-		float maxDistance{ glm::length(myScale / 2.0f + otherScale / 2.0f) };
-		float distance{ glm::distance(hitPos, otherPos) };
+		float maxDistance{ glm::length(Vector2(myScale.x, myScale.y) / 2.0f + Vector2(otherScale.x, otherScale.y) / 2.0f) };
+		float distance{ glm::distance(Vector2(hitPos.x, hitPos.y), Vector2(otherPos.x, otherPos.y)) };
 		float posAccuracy{ glm::max(0.0f, 1.0f - distance / maxDistance) };
-		float posWeight{ 0.5f };
 
 		cout << "위치 정확도: " << posAccuracy * 100.0f << "%, 방향 정확도 : " << dirAccuracy * 100.0f << "%" << endl;
 
