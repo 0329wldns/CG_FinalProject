@@ -335,7 +335,7 @@ void Ball::onCollisionEnter(Collider* other)
 		cout << "가능한 최대 거리: " << maxDistance << ", 실제 거리: " << distance << endl;
 		cout << "위치 정확도: " << posAccuracy * 100.0f << "%, 방향 정확도 : " << dirAccuracy * 100.0f << "%" << endl;
 
-		float accuracy{ dirAccuracy * (1 - posWeight) + posAccuracy * posWeight };
+		float accuracy{ dirAccuracy * posAccuracy };
 
 		cout << "정확도: " << accuracy * 100.0f << "%" << endl;
 
