@@ -91,11 +91,11 @@ void Batter::update()
 		{
 			torsoYaw = glm::mix(18.0f, -105.0f, glm::smoothstep(0.14f, 0.43f, poseTime));
 		}
-		if (poseTime >= 0.23f)
+		if (poseTime >= 0.25f)
 		{
 			bat.setSwinging(true);
 		}
-		if (poseTime >= 0.4f)
+		if (poseTime >= 0.39f)
 		{
 			bat.setSwinging(false);
 		}
