@@ -4,6 +4,8 @@
 #include "Managers/MeshManager.h"
 #include "Managers/ShaderManager.h"
 #include "Managers/TextureManager.h"
+#include "Managers/SceneManager.h"
+#include "Scenes/Scene_Start.h"
 
 Park::Park()
 {
@@ -12,6 +14,10 @@ Park::Park()
 
 void Park::render() const
 {
+	Scene_Start* startScene{ dynamic_cast<Scene_Start*>(SceneManager::getInstance().getCurScene()) };
+
+	if (startScene && !startScene->isShowBG()) return;
+
 	//잔디 평면 추가 
 	Matrix4 model{ 1.0f };
 	model = glm::translate(model, Vector3{ 0.0f, 0.0f, 0.0f });

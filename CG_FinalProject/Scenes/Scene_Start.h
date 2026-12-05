@@ -36,6 +36,9 @@ public:
 	// 공 궤적 표시 여부 반환
 	bool isShowTrajectory() const { return showTrajectory; }
 
+	// 배경 표시 여부 반환
+	bool isShowBG() const { return showBG; }
+
 	void addCamera(const string& name, Camera* camera);
 	void setCamera(const string& name);
 
