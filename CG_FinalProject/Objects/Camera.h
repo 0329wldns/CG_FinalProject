@@ -21,7 +21,7 @@ public:
 
 	void useCamera() { curCamera = this; }	// 자신을 현재 카메라로 설정
 
-	void setTarget(Object* _target);
+	void setTarget(Object* _target, bool _useZoom = false);
 
 	float getFovy() const { return fovy; }
 	bool getIsOrthographic() const { return isOrthographic; }
@@ -44,4 +44,5 @@ private:
 	bool isOrthographic{ false };	// 직교 투영 여부
 
 	Object* target{ nullptr };	// 카메라가 따라갈 대상 오브젝트
+	bool useZoom{ false };	// 카메라가 타겟을 따라가면서 줌인/아웃을 할지 여부
 };

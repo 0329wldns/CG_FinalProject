@@ -69,15 +69,16 @@ Ball::Ball(float _speed, Vector3 _destination, Vector3 _midPos, PITCH_TYPE _pitc
 	getCollider()->setScale(getScale() * 2.0f);
 }
 
-Ball::Ball(float _speed, Vector3 hitPos, Vector3 _direction, float accuracy)
-	: speed( _speed )
-	, direction( _direction )
+Ball::Ball(Vector3 hitPos, Vector3 _direction, float accuracy)
+	: direction( _direction )
 	, startPos( hitPos )
 {
 	isHit = true;
 	isFlying = true;
 	setPos(startPos);
 	setScale(Vector3{ 0.0365f, 0.0365f, 0.0365f });
+
+	speed = 15.0f + 40.0f * (1 - accuracy);
 
 	cout << "정확도: " << accuracy << endl;
 
@@ -301,13 +302,13 @@ void Ball::onCollisionEnter(Collider* other)
 
 		float accuracy{glm::pow(glm::max(0.0f, glm::dot(glm::normalize(Vector2{ swingDirection.x, swingDirection.z }), -glm::normalize(Vector2{ direction.x, direction.z }))), 2.0f)};
 
-		Ball* hitBall = new Ball(20.0f, hitPos, glm::normalize(-direction + swingDirection), accuracy);
+		Ball* hitBall = new Ball(hitPos, glm::normalize(-direction + swingDirection), accuracy);
 		createObject(hitBall, OBJECT_GROUP::BALL);
 
 		// 카메라 이동
 		if (accuracy >= 0.2f)
 		{
-			Camera::getCurCamera()->setTarget(hitBall);
+			Camera::getCurCamera()->setTarget(hitBall, GameManager::getInstance().getGameMode() == GAME_MODE::BATTER);
 		}
 	}
 }

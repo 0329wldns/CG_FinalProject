@@ -60,7 +60,10 @@ void Camera::update()
 
 		at = target->getPos();
 
-		fovy = glm::max(fovy - dt * 30.0f, 5.0f);
+		if (useZoom)
+		{
+			fovy = glm::max(fovy - dt * 30.0f, 5.0f);
+		}
 	}
 
 	viewMatrix = glm::lookAt(myPos, at, up);
@@ -88,18 +91,20 @@ void Camera::render() const
 {
 }
 
-void Camera::setTarget(Object* _target)
+void Camera::setTarget(Object* _target, bool _useZoom)
 {
 	if (_target)
 	{
 		target = _target;
 		oldAt = at;
 		oldFovy = fovy;
+		useZoom = _useZoom;
 	}
 	else
 	{
 		target = nullptr;
 		at = oldAt;
 		fovy = oldFovy;
+		useZoom = false;
 	}
 }
