@@ -2,6 +2,7 @@
 #include "UI/ScoreBoard.h"
 #include "UI/PixelText.h"
 #include "Managers/GameManager.h"
+#include "Managers/TimeManager.h"
 #include "Managers/ShaderManager.h"
 #include "Managers/MeshManager.h"
 #include "Constants.h"
@@ -41,6 +42,19 @@ const char* resultLabel(PITCH_RESULT result)
 }
 }
 
+void ScoreBoard::update()
+{
+    const GAME_STATE state = GameManager::getInstance().getGameState();
+    // 투구 시작 순간에만 예고 표시 시간을 설정한다.
+    if (state == GAME_STATE::PITCHING && previousState != GAME_STATE::PITCHING)
+        pitchNoticeTime = 0.4f;
+    else
+        pitchNoticeTime = glm::max(0.0f, pitchNoticeTime
+            - TimeManager::getInstance().getDeltaTime());
+
+    previousState = state;
+}
+
 void ScoreBoard::render() const
 {
     const auto& game = GameManager::getInstance();
@@ -76,4 +90,22 @@ void ScoreBoard::render() const
     else
         PixelText::draw(game.getGameState() == GAME_STATE::READY ? "READY" : "IN PLAY",
             48, top - 232, 2, muted);
+
+    if (game.getGameMode() == GAME_MODE::BATTER)
+    {
+        std::string notice;
+        if (game.getGameState() == GAME_STATE::READY)
+            notice = "GET READY";
+        else if (game.getGameState() == GAME_STATE::PITCHING && pitchNoticeTime > 0.0f)
+            notice = "PITCH";
+
+        if (!notice.empty())
+        {
+            const float size = 5.0f;
+            const float x = (SCREEN_WIDTH - float(notice.size()) * 6.0f * size) * 0.5f;
+            const float y = SCREEN_HEIGHT * 0.72f;
+            PixelText::draw(notice, x + 2, y - 2, size, Vector3{ 0.0f });
+            PixelText::draw(notice, x, y, size, yellow);
+        }
+    }
 }

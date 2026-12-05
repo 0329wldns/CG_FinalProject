@@ -26,4 +26,6 @@ private:
 	bool releaseQueuedThisFrame{};
 	//picther 모델링 추가
 	void drawModel() const;
+	void updateAI(const Vector3& startPos);
+	float aiWaitTime{ 0.0f };
 };

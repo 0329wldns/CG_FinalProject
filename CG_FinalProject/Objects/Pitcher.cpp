@@ -146,6 +146,17 @@ void Pitcher::update()
     if (deliveryTime >= deliveryEnd)
         deliveryTime = 0.0f;
 
+	auto& game = GameManager::getInstance(); // 투수 ai추가
+
+    if (game.getGameMode() == GAME_MODE::BATTER) 
+    {
+        updateAI(startPos);
+        return;
+    }
+
+	if (game.getGameState() != GAME_STATE::READY) // 게임상태가 ready가 아니면 투구를 시작하지 않는다.
+        return;
+
     auto& keys = KeyManager::getInstance();
     auto* scene = static_cast<Scene_Start*>(SceneManager::getInstance().getCurScene());
     if (keys.getKeyState(KEY::NUM1) == KEY_STATE::TAP) pitchType = PITCH_TYPE::STRAIGHT;
@@ -208,6 +219,41 @@ void Pitcher::update()
         delivering = true;
         deliveryTime = 0.0f;
     }
+}
+
+//ai 추가
+void Pitcher::updateAI(const Vector3& startPos)
+{
+    auto& game = GameManager::getInstance();
+
+	if (game.getGameState() != GAME_STATE::READY) // 게임상태가 ready가 아니면 투구를 시작하지 않는다.
+    {
+        aiWaitTime = 0.0f;
+        return;
+    }
+
+	aiWaitTime += TimeManager::getInstance().getDeltaTime(); // aiWaitTime를 증가시킨다.
+
+	if (aiWaitTime < 1.5f) // 1.5초 동안 대기 후 투구를 시작한다.
+        return;
+
+    aiWaitTime = 0.0f;
+
+    // 투구마다 스트라이크존 안에서 목표 위치를 한 번 선택한다.
+    pitchType = PITCH_TYPE::STRAIGHT; 
+	const float halfWidth = STRIKE_ZONE::WIDTH * 0.5f;
+	const float halfHeight = STRIKE_ZONE::HEIGHT * 0.5f;
+	destination = STRIKE_ZONE::CENTER;
+	destination.x += (realDist(gen) * 2.0f - 1.0f) * halfWidth;
+	destination.y += (realDist(gen) * 2.0f - 1.0f) * halfHeight;
+	midPos = (startPos + destination) * 0.5f; // 투구 궤적의 중간점을 시작점과 목표점의 중간으로 설정한다.
+
+	if (!game.startPitch()) // 투구를 시작할 수 없는 경우 함수를 종료한다.
+        return;
+
+    aiming = false;
+    delivering = true;
+    deliveryTime = 0.0f;
 }
 
 void Pitcher::render() const
