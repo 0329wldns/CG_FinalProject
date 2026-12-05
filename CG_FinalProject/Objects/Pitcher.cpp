@@ -286,14 +286,12 @@ void Pitcher::render() const
         return;
 
     auto& shader = ShaderManager::getInstance();
-    glDisable(GL_DEPTH_TEST);
     shader.setMat4("default", "model", Matrix4{ 1.0f });
-    shader.setFloat("default", "transparency", 0.5f);
+    shader.setFloat("default", "transparency", 1.0f);
     glPointSize(3.0f);
     glBindVertexArray(trajectoryVAO);
     glDrawArrays(GL_POINTS, 0, trajectoryCount);
     glBindVertexArray(0);
-    glEnable(GL_DEPTH_TEST);
 }
 
 void Pitcher::drawModel() const

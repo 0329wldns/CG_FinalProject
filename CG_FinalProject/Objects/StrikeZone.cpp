@@ -28,8 +28,8 @@ void StrikeZone::render() const
 	model = glm::scale(model, getScale());
 
 	ShaderManager::getInstance().setMat4("default", "model", model);
-	ShaderManager::getInstance().setFloat("default", "transparency", 1.0f);
+	ShaderManager::getInstance().setFloat("default", "transparency", 0.7f);
 	ShaderManager::getInstance().setVec3("default", "color", COLOR_BLACK);
 
-	MeshManager::getInstance().drawMesh("cube", true);
+	MeshManager::getInstance().drawQuad(true);
 }

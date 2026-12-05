@@ -203,14 +203,12 @@ void Ball::render() const
 	// 공 궤적 렌더링
 	if (curScene->isShowTrajectory() || isFlying)
 	{
-		glDisable(GL_DEPTH_TEST);
 		ShaderManager::getInstance().setMat4("default", "model", Matrix4{ 1.0f });
 		ShaderManager::getInstance().setFloat("default", "transparency", 0.5f);
 		glPointSize(3.0f);
 		glBindVertexArray(trajectoryVAO);
 		glDrawArrays(GL_POINTS, 0, 50);
 		glBindVertexArray(0);
-		glEnable(GL_DEPTH_TEST);
 	}
 
 	// 공 렌더링
