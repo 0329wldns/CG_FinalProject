@@ -11,7 +11,7 @@ Bat::Bat()
 	createCollider();
 
 	Collider* col = getCollider();
-	col->setScale(Vector3{ 0.2f, 0.1f, 0.1f });
+	col->setScale(Vector3{ 0.2f, 0.1f, 0.3f });
 	col->setOffset(Vector3{ col->getScale().x / 2.0f, 0.0f, 0.0f });
 }
 
@@ -27,18 +27,15 @@ void Bat::setPose(const Matrix4& transform)
 		{
 			Matrix4 colModel{ 1.0f };
 			Vector3 colOffset{ col->getOffset() };
-
-			colModel = glm::translate(colModel, hitPos + colOffset * 2.0f);
-
-			colModel = glm::translate(colModel, -colOffset);
-			colModel = glm::rotate(colModel, glm::radians(swingAngle + 90.0f), Vector3{ 0.0f, 1.0f, 0.0f });
-			colModel = glm::translate(colModel, colOffset);
-
-			colModel = glm::scale(colModel, col->getScale());
-
-			col->setModelMatrix(colModel);
+			Vector3 colScale{ col->getScale() };
 
 			swingAngle = glm::degrees(glm::acos(glm::clamp(glm::dot(Vector3(1.0f, 0.0f, 0.0f), getSwingDirection()), -1.0f, 1.0f)));
+
+			colModel = glm::translate(colModel, hitPos);
+
+			colModel = glm::scale(colModel, colScale);
+
+			col->setModelMatrix(colModel);
 		}
 		else
 		{
@@ -103,6 +100,7 @@ void Bat::render() const
 		Matrix4 swingModel{ 1.0f };
 		Collider* col = getCollider();
 		Vector3 colOffset{ col->getOffset() };
+		Vector3 colScale{ col->getScale() };
 
 		swingModel = glm::translate(swingModel, hitPos + colOffset * 2.0f);
 
@@ -110,7 +108,7 @@ void Bat::render() const
 		swingModel = glm::rotate(swingModel, glm::radians(swingAngle + 90.0f), Vector3{ 0.0f, 1.0f, 0.0f });
 		swingModel = glm::translate(swingModel, colOffset);
 
-		swingModel = glm::scale(swingModel, getCollider()->getScale());
+		swingModel = glm::scale(swingModel, Vector3(colScale.x, colScale.y, 0.1f));
 		ShaderManager::getInstance().setMat4("default", "model", swingModel);
 		ShaderManager::getInstance().setFloat("default", "transparency", 0.5f);
 		ShaderManager::getInstance().setVec3("default", "color", COLOR_RED);

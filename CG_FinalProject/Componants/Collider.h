@@ -46,6 +46,7 @@ public:
 	Vector3 getOffset() const { return offset; }
 	unsigned int getId() const { return id; }
 	Matrix4 getModelMatrix() const { return modelMatrix; }
+	bool isUsingModelMatrix() const { return useModelMatrix; }
 
 private:
 	Object* owner;		// 이 충돌체를 소유한 부모 오브젝트

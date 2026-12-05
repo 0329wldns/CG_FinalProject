@@ -330,8 +330,8 @@ void Ball::onCollisionEnter(Collider* other)
 		Vector3 myScale{ getCollider()->getScale() };
 		Vector3 otherScale{ other->getScale() };
 
-		float maxDistance{ glm::length(Vector2(myScale.x, myScale.y) / 2.0f) + glm::length(Vector2(otherScale.x, otherScale.y) / 2.0f) };
-		float distance{ glm::distance(Vector2{ hitPos.x, hitPos.y }, Vector2{ otherPos.x, otherPos.y }) };
+		float maxDistance{ glm::length(myScale / 2.0f + otherScale / 2.0f) };
+		float distance{ glm::distance(hitPos, otherPos) };
 		float posAccuracy{ glm::max(0.0f, 1.0f - distance / maxDistance) };
 		float posWeight{ 0.5f };
 
