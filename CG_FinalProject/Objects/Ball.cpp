@@ -214,7 +214,7 @@ void Ball::render() const
 
 	ShaderManager::getInstance().setMat4("default", "model", ballModel);
 	ShaderManager::getInstance().setFloat("default", "transparency", 1.0f);
-	ShaderManager::getInstance().setVec3("default", "color", COLOR_RED);
+	ShaderManager::getInstance().setVec3("default", "color", COLOR_WHITE);
 
 	MeshManager::getInstance().drawMesh("sphere");
 
@@ -230,6 +230,18 @@ void Ball::render() const
 	ShaderManager::getInstance().setVec3("default", "color", COLOR_BLACK);
 
 	MeshManager::getInstance().drawCircle();
+
+	// 공 도착위치 렌더링
+	if (!isHit && t >= 0.4f)
+	{
+		Matrix4 destinationModel{ 1.0f };
+		destinationModel = glm::translate(destinationModel, destination);
+		destinationModel = glm::scale(destinationModel, getScale());
+		ShaderManager::getInstance().setMat4("default", "model", destinationModel);
+		ShaderManager::getInstance().setFloat("default", "transparency", 0.5f);
+		ShaderManager::getInstance().setVec3("default", "color", COLOR_YELLOW);
+		MeshManager::getInstance().drawMesh("sphere");
+	}
 
 	// 공 방향벡터 렌더링
 	if (false)
