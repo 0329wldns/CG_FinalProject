@@ -232,7 +232,7 @@ void Ball::render() const
 	MeshManager::getInstance().drawCircle();
 
 	// 공 도착위치 렌더링
-	if (!isHit && t >= 0.4f)
+	if (!isHit && t >= 0.0f)
 	{
 		Matrix4 destinationModel{ 1.0f };
 		destinationModel = glm::translate(destinationModel, destination);

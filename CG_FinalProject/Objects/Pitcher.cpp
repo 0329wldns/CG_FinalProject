@@ -120,17 +120,7 @@ void Pitcher::update()
             // 생성 이벤트가 반영되기 전 한 프레임만 릴리스 위치에 공을 그린다.
             releaseQueuedThisFrame = true;
 
-            float speed{};
-            switch (pitchType)
-            {
-            case PITCH_TYPE::STRAIGHT:
-				speed = realDist(gen) * 25.0f + 135.0f;
-                break;
-            case PITCH_TYPE::CURVE:
-            case PITCH_TYPE::SLIDER:
-				speed = realDist(gen) * 20.0f + 110.0f;
-                break;
-            }
+            float speed = realDist(gen) * 25.0f + 90.0f;
 
             createObject(new Ball(speed, destination, midPos, pitchType, startPos), OBJECT_GROUP::BALL);
         }
@@ -239,14 +229,47 @@ void Pitcher::updateAI(const Vector3& startPos)
 
     aiWaitTime = 0.0f;
 
-    // 투구마다 스트라이크존 안에서 목표 위치를 한 번 선택한다.
-    pitchType = PITCH_TYPE::STRAIGHT; 
+    const bool hard = game.getDifficulty() == DIFFICULTY::HARD;
+
+    // EASY는 직구, HARD는 직구 50%, 커브와 슬라이더 각각 25%.
+    pitchType = PITCH_TYPE::STRAIGHT;
+    if (hard)
+    {
+        const float choice = realDist(gen);
+        if (choice < 0.5f)
+            pitchType = PITCH_TYPE::STRAIGHT;
+        else if (choice < 0.75f)
+            pitchType = PITCH_TYPE::CURVE;
+        else
+            pitchType = PITCH_TYPE::SLIDER;
+    }
+
+    // 기본 목표는 스트라이크존 내부에서 선택한다.
 	const float halfWidth = STRIKE_ZONE::WIDTH * 0.5f;
 	const float halfHeight = STRIKE_ZONE::HEIGHT * 0.5f;
 	destination = STRIKE_ZONE::CENTER;
 	destination.x += (realDist(gen) * 2.0f - 1.0f) * halfWidth;
 	destination.y += (realDist(gen) * 2.0f - 1.0f) * halfHeight;
-	midPos = (startPos + destination) * 0.5f; // 투구 궤적의 중간점을 시작점과 목표점의 중간으로 설정한다.
+    // HARD는 30% 확률로 존 경계에서 6~14cm 벗어난 볼을 던진다.
+    if (hard && realDist(gen) < 0.3f)
+    {
+        const float side = realDist(gen) < 0.5f ? -1.0f : 1.0f;
+        const float outside = 0.06f + realDist(gen) * 0.08f;
+        if (realDist(gen) < 0.5f)
+            destination.x = STRIKE_ZONE::CENTER.x + side * (halfWidth + outside);
+        else
+            destination.y = STRIKE_ZONE::CENTER.y + side * (halfHeight + outside);
+    }
+
+    // 공이 경로의 중간에서 통과할 위치를 조절해 변화구를 만든다.
+    midPos = (startPos + destination) * 0.5f;
+    if (pitchType == PITCH_TYPE::CURVE)
+        midPos.y += 0.4f + realDist(gen) * 0.4f;
+    else if (pitchType == PITCH_TYPE::SLIDER)
+    {
+        const float side = realDist(gen) < 0.5f ? -1.0f : 1.0f;
+        midPos.x += side * (0.3f + realDist(gen) * 0.3f);
+    }
 
 	if (!game.startPitch()) // 투구를 시작할 수 없는 경우 함수를 종료한다.
         return;
