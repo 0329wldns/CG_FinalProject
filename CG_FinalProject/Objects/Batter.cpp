@@ -1,5 +1,6 @@
 #include "pch.h" // 전처리기 헤더 파일을 포함합니다. 이 파일은 프로젝트의 공통 헤더를 포함하고 있어 컴파일 시간을 단축시킵니다.
 #include "Objects/Bat.h"
+#include "Objects/Ball.h"
 #include "Objects/Batter.h" // Batter 클래스의 정의를 포함합니다.
 #include "Managers/MeshManager.h" // MeshManager 클래스의 정의를 포함합니다.
 #include "Managers/ShaderManager.h" // ShaderManager 클래스의 정의를 포함합니다.
@@ -30,6 +31,9 @@ Matrix4 alignY(const Vector3& position, const Vector3& direction)
 
 void Batter::update()
 {
+	if (GameManager::getInstance().getGameState() != GAME_STATE::PITCHING)
+		aiTimingChosen = false;
+
 	auto& keys = KeyManager::getInstance();
 	const auto mouseInput = keys.getKeyState(KEY::MOUSE_L);
 	const auto& gameMode = GameManager::getInstance().getGameMode();
@@ -58,14 +62,7 @@ void Batter::update()
 		}
 		else
 		{
-			if (keys.getKeyState(KEY::SPACE) == KEY_STATE::TAP)
-			{
-				swingStartYaw = torsoYaw;
-				pose = Pose::Swing;
-				GameManager::getInstance().recordSwing();
-				poseTime = 0.0f;
-				bat.setHitPos(STRIKE_ZONE::CENTER);
-			}
+			updateAI();
 		}
 
 	}
@@ -116,6 +113,90 @@ void Batter::update()
 		break;
 	}
 	updatePose();
+}
+
+void Batter::updateAI()
+{
+	auto& game = GameManager::getInstance();
+	if (game.getGameMode() != GAME_MODE::PITCHER
+		|| game.getGameState() != GAME_STATE::PITCHING
+		|| game.hasSwungThisPitch()
+		|| pose == Pose::Swing || pose == Pose::Recovery)
+		return;
+
+	auto* scene = SceneManager::getInstance().getCurScene();
+	if (!scene) return;
+
+	for (auto* object : scene->getGroupObject(OBJECT_GROUP::BALL))
+	{
+		auto* ball = dynamic_cast<Ball*>(object);
+		if (!ball || ball->isDead() || ball->isBattedBall())
+			continue;
+
+		// 타이밍, 조준 위치, 스윙 여부는 투구마다 한 번만 결정한다.
+		if (!aiTimingChosen)
+		{
+			aiSwingLeadTime = 0.32f;
+			aiAimPosition = ball->getDestination();
+
+			if (game.getDifficulty() == DIFFICULTY::EASY)
+			{
+				// 투구마다 타이밍 오차를 한 번 결정한다.
+				aiSwingLeadTime +=
+					(realDist(gen) * 2.0f - 1.0f) * 0.10f;
+
+				// 가로와 세로에 각각 최대 10cm 조준 오차를 준다.
+				aiAimPosition.x +=
+					(realDist(gen) * 2.0f - 1.0f) * 0.10f;
+
+				aiAimPosition.y +=
+					(realDist(gen) * 2.0f - 1.0f) * 0.10f;
+			}
+			else if (game.getDifficulty() == DIFFICULTY::HARD)
+			{
+				// HARD는 타이밍과 조준 오차를 작게 설정한다.
+				aiSwingLeadTime +=
+					(realDist(gen) * 2.0f - 1.0f) * 0.035f;
+				aiAimPosition.x +=
+					(realDist(gen) * 2.0f - 1.0f) * 0.035f;
+				aiAimPosition.y +=
+					(realDist(gen) * 2.0f - 1.0f) * 0.035f;
+			}
+
+			// 실제 투구 목표점으로 존 안/밖을 구분한다. 조준 오차와는 별개다.
+			const Vector3 target = ball->getDestination();
+			const bool insideZone =
+				glm::abs(target.x - STRIKE_ZONE::CENTER.x) <= STRIKE_ZONE::WIDTH * 0.5f
+				&& glm::abs(target.y - STRIKE_ZONE::CENTER.y) <= STRIKE_ZONE::HEIGHT * 0.5f;
+
+			aiWillSwing = true;
+			if (game.getDifficulty() == DIFFICULTY::EASY)
+			{
+				const float swingChance = insideZone ? 0.70f : 0.35f;
+				aiWillSwing = realDist(gen) < swingChance;
+			}
+			else if (game.getDifficulty() == DIFFICULTY::HARD)
+			{
+				// HARD는 좋은 공을 적극적으로 치고 볼에는 잘 속지 않는다.
+				const float swingChance = insideZone ? 0.95f : 0.10f;
+				aiWillSwing = realDist(gen) < swingChance;
+			}
+
+			aiTimingChosen = true;
+		}
+		if (!aiWillSwing)
+			return;
+
+		if (ball->getT() >= 1.0f || ball->getTimeToPlate() > aiSwingLeadTime)
+			continue;
+
+		swingStartYaw = torsoYaw;
+		pose = Pose::Swing;
+		poseTime = 0.0f;
+		bat.setHitPos(aiAimPosition);
+		game.recordSwing();
+		break;
+	}
 }
 
 void Batter::updatePose()

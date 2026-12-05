@@ -34,6 +34,13 @@ public:
 
 	float getT() const { return t; }
 	Vector3 getDestination() const { return destination; }
+	bool isBattedBall() const { return isHit; }
+	float getTimeToPlate() const
+	{
+		if (speed <= 0.0f)
+			return 9999.0f;
+		return glm::max(0.0f, 1.0f - t) * 66.384f / speed;
+	}
 
 private:
 	// 공의 구종
