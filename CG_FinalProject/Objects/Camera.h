@@ -11,6 +11,7 @@ public:
 	Camera(Vector3 _pos, Vector3 _at, float _fovy);
 	Camera(Vector3 _pos, Vector3 _at, Vector3 _up);
 	Camera(Vector3 _pos, Vector3 _at, Vector3 _up, bool _isOrthographic = false);
+	Camera(bool _isAnimated);
 	~Camera() = default;
 
 	void update() override;
@@ -20,11 +21,9 @@ public:
 
 	void useCamera() { curCamera = this; }	// 자신을 현재 카메라로 설정
 
-	void setAt(Vector3 _at);
-	void setAtImediate(Vector3 _at) { at = _at; oldAt = _at; t = 0.0f; }
+	void setTarget(Object* _target);
 
 	float getFovy() const { return fovy; }
-
 	bool getIsOrthographic() const { return isOrthographic; }
 	Matrix4 getViewMatrix() const { return viewMatrix; }
 	static Camera* getCurCamera() { return curCamera; }
@@ -36,11 +35,13 @@ private:
 	Vector3 at;
 
 	Vector3 up{ 0.0f, 1.0f, 0.0f };
+
+	float oldFovy{ FOVY };
 	float fovy{ FOVY };
 
 	Matrix4 viewMatrix{ 1.0f };
 
 	bool isOrthographic{ false };	// 직교 투영 여부
 
-	float t{ 0.0f };	// 카메라 이동 애니메이션 용 매게변수
+	Object* target{ nullptr };	// 카메라가 따라갈 대상 오브젝트
 };

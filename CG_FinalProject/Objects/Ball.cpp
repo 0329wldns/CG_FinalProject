@@ -9,6 +9,7 @@
 #include "Managers/SceneManager.h"
 #include "Managers/GameManager.h"
 #include "Objects/Bat.h"
+#include "Objects/Camera.h"
 
 Ball::Ball(float _speed, Vector3 _destination, Vector3 _midPos, PITCH_TYPE _pitchType)
 	: Ball(_speed, _destination, _midPos, _pitchType, Vector3(0.0f, 1.7f, MOUND_Z))
@@ -74,10 +75,11 @@ Ball::Ball(float _speed, Vector3 hitPos, Vector3 _direction, float accuracy)
 	, startPos( hitPos )
 {
 	isHit = true;
+	isFlying = true;
 	setPos(startPos);
 	setScale(Vector3{ 0.0365f, 0.0365f, 0.0365f });
 
-	cout << accuracy << endl;
+	cout << "정확도: " << accuracy << endl;
 
 	destination = startPos + direction * 120.0f * accuracy;
 	destination.y = 0.0f;
@@ -118,6 +120,11 @@ Ball::~Ball()
 	cout << "날아간 거리: " << glm::distance(Vector2(startPos.x, startPos.z), Vector2(destination.x, destination.z)) << "m" << endl;
 	cout << "걸린시간: " << accTime << "초" << endl;
 	cout << "구속: " << speed << "km/h" << endl;
+
+	if (isFlying)
+	{
+		Camera::getCurCamera()->setTarget(nullptr);
+	}
 }
 
 void Ball::update()
@@ -194,7 +201,7 @@ void Ball::render() const
 	Scene_Start* curScene{ static_cast<Scene_Start*>(SceneManager::getInstance().getCurScene()) };
 
 	// 공 궤적 렌더링
-	if (curScene->isShowTrajectory())
+	if (curScene->isShowTrajectory() || isFlying)
 	{
 		glDisable(GL_DEPTH_TEST);
 		ShaderManager::getInstance().setMat4("default", "model", Matrix4{ 1.0f });
@@ -298,5 +305,11 @@ void Ball::onCollisionEnter(Collider* other)
 
 		Ball* hitBall = new Ball(20.0f, hitPos, glm::normalize(-direction + swingDirection), accuracy);
 		createObject(hitBall, OBJECT_GROUP::BALL);
+
+		// 카메라 이동
+		if (accuracy >= 0.2f)
+		{
+			Camera::getCurCamera()->setTarget(hitBall);
+		}
 	}
 }

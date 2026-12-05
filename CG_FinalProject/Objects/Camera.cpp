@@ -23,6 +23,7 @@ Camera::Camera(Vector3 _pos, Vector3 _at, float _fovy)
 	: at(_at)
 	, oldAt(_at)
 	, fovy(_fovy)
+	, oldFovy(_fovy)
 {
 	setPos(_pos);
 }
@@ -30,7 +31,7 @@ Camera::Camera(Vector3 _pos, Vector3 _at, float _fovy)
 Camera::Camera(Vector3 _pos, Vector3 _at, Vector3 _up)
 	: at(_at)
 	, oldAt(_at)
-, up(_up)
+	, up(_up)
 {
 	setPos(_pos);
 }
@@ -51,23 +52,18 @@ void Camera::update()
 
 	const float aspect = static_cast<float>(SCREEN_WIDTH) / SCREEN_HEIGHT;
 
-	float dt{ TimeManager::getInstance().getDeltaTime() };
 	Vector3 myPos{ getPos() };
-	
-	if (oldAt != at)
+
+	if (target)
 	{
-		t += dt * 5.0f;
+		float dt{ TimeManager::getInstance().getDeltaTime() };
+
+		at = target->getPos();
+
+		fovy = glm::max(fovy - dt * 30.0f, 5.0f);
 	}
 
-	Vector3 presentAt{ (1.0f - t) * oldAt + t * at };
-
-	if (t >= 1.0f)
-	{
-		t = 0.0f;
-		oldAt = at;
-	}
-
-	viewMatrix = glm::lookAt(myPos, presentAt, up);
+	viewMatrix = glm::lookAt(myPos, at, up);
 	if (curCamera == this)
 	{
 		if (isOrthographic)
@@ -92,8 +88,18 @@ void Camera::render() const
 {
 }
 
-void Camera::setAt(Vector3 _at)
+void Camera::setTarget(Object* _target)
 {
-	Vector3 oldAt{ at };
-	at = _at;
+	if (_target)
+	{
+		target = _target;
+		oldAt = at;
+		oldFovy = fovy;
+	}
+	else
+	{
+		target = nullptr;
+		at = oldAt;
+		fovy = oldFovy;
+	}
 }

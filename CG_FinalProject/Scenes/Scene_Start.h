@@ -47,7 +47,6 @@ private:
 	Vector2 previousPauseMouse{ -1.0f,-1.0f };
 	Sky sky;
 	map<string, Camera*> cameras;	// 카메라를 이름, Camera 포인터로 매핑
-	Ball* ball;
 
 	// 디버그용 플래그들
 	bool showAxis{ false };
@@ -55,5 +54,5 @@ private:
 	bool showGridYZ{ false };
 	bool showGridXY{ false };
 	bool showBG{ true };
-	bool showTrajectory{ true };
+	bool showTrajectory{ false };
 };

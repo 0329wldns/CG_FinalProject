@@ -65,4 +65,5 @@ private:
 	float accTime{ 0.0f };
 
 	bool isHit{ false };
+	bool isFlying{ false };
 };

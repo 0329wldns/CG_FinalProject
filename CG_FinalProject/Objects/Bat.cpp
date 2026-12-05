@@ -44,7 +44,7 @@ void Bat::render() const
 	shader.setBool("default", "useTexture", false);
 	MeshManager::getInstance().drawMesh("baseball_bat");
 
-	if (true)
+	if (false)
 	{
 		Matrix4 directionModel{ 1.0f };
 		Matrix4 directionModel2{ 1.0f };
@@ -77,7 +77,16 @@ void Bat::render() const
 		ShaderManager::getInstance().setMat4("default", "model", directionModel2);
 
 		MeshManager::getInstance().drawLine();
+	}
 
-		componantRender();
+	if (swinging)
+	{
+		Matrix4 swingModel{ 1.0f };
+		swingModel = glm::translate(swingModel, hitPos);
+		swingModel = glm::scale(swingModel, getCollider()->getScale() / 2.0f);
+		ShaderManager::getInstance().setMat4("default", "model", swingModel);
+		ShaderManager::getInstance().setFloat("default", "transparency", 0.5f);
+		ShaderManager::getInstance().setVec3("default", "color", COLOR_RED);
+		MeshManager::getInstance().drawMesh("sphere");
 	}
 }
