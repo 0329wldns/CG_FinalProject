@@ -159,6 +159,11 @@ void Scene_Start::processKeyInput()
 		showTrajectory = !showTrajectory;
 	}
 
+	if (keyManager.getKeyState(KEY::F7) == KEY_STATE::TAP)
+	{
+		showCollider = !showCollider;
+	}
+
 	if (keyManager.getKeyState(KEY::F9) == KEY_STATE::TAP)
 	{
 		setCamera("top");

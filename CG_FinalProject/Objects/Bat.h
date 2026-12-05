@@ -23,4 +23,5 @@ private:
     Matrix4 model{ 1.0f };
     bool swinging{ false };
 	Vector3 hitPos{ 0.0f };
+	float swingAngle{ 0.0f };
 };

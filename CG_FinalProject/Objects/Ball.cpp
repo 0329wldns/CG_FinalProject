@@ -270,8 +270,10 @@ void Ball::render() const
 		MeshManager::getInstance().drawMesh("sphere");
 	}
 
-	// 공 방향벡터 렌더링
-	if (false)
+	Scene_Start* scene{ static_cast<Scene_Start*>(SceneManager::getInstance().getCurScene()) };
+
+	// 공 충돌체, 방향벡터 렌더링
+	if (scene->isShowCollider())
 	{
 		Matrix4 directionModel{ 1.0f };
 
@@ -293,8 +295,9 @@ void Ball::render() const
 		ShaderManager::getInstance().setVec3("default", "color", COLOR_BLUE);
 
 		MeshManager::getInstance().drawLine();
+
+		componantRender();
 	}
-	componantRender();
 }
 
 void Ball::onCollisionEnter(Collider* other)

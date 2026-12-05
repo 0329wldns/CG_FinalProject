@@ -39,6 +39,9 @@ public:
 	// 배경 표시 여부 반환
 	bool isShowBG() const { return showBG; }
 
+	// 충돌체 표시 여부 반환
+	bool isShowCollider() const { return showCollider; }
+
 	void addCamera(const string& name, Camera* camera);
 	void setCamera(const string& name);
 
@@ -62,4 +65,5 @@ private:
 	bool showGridXY{ false };
 	bool showBG{ true };
 	bool showTrajectory{ false };
+	bool showCollider{ false };
 };
