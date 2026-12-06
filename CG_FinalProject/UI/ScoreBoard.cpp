@@ -86,7 +86,13 @@ void ScoreBoard::render() const
         PixelText::draw(player > cpu ? "VICTORY" : player < cpu ? "DEFEAT" : "DRAW",
             48, top - 224, 5, player > cpu ? green : yellow);
     else if (game.getGameState() == GAME_STATE::RESULT)
-        PixelText::draw(resultLabel(game.getPitchResult()), 48, top - 224, 4, yellow);
+    {
+        const auto result = game.getPitchResult();
+        std::string label = resultLabel(result);
+        if (result == PITCH_RESULT::HIT || result == PITCH_RESULT::BATTED_OUT)
+            label += " " + std::to_string(static_cast<int>(game.getBattedDistance() + 0.5f)) + "M";
+        PixelText::draw(label, 48, top - 224, 4, yellow);
+    }
     else
         PixelText::draw(game.getGameState() == GAME_STATE::READY ? "READY" : "IN PLAY",
             48, top - 232, 2, muted);

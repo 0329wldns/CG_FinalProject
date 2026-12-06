@@ -205,7 +205,7 @@ void Ball::update()
 			const PITCH_RESULT result = !fair ? PITCH_RESULT::FOUL
 				: distanceSquared >= FIELD::HIT_RADIUS * FIELD::HIT_RADIUS
 				? PITCH_RESULT::HIT : PITCH_RESULT::BATTED_OUT;
-			game.processResult(result);
+			game.processResult(result, glm::distance(Vector2(startPos.x, startPos.z), Vector2(destination.x, destination.z)));
 		}
 		setPos(destination);
 		deleteObject(this);

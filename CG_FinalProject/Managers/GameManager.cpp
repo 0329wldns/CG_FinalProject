@@ -19,12 +19,13 @@ void GameManager::init(GAME_MODE mode, DIFFICULTY level)
 	batterScore = 0;
 }
 
-void GameManager::processResult(PITCH_RESULT result)
+void GameManager::processResult(PITCH_RESULT result, float distanceMeters)
 {
 	// 결과 표시 중 중복판정과 게임 종료 후 판정을 방지한다
 	if (gameState == GAME_STATE::RESULT || gameState == GAME_STATE::GAME_OVER)
 		return;
 
+	battedDistance = distanceMeters;
 	switch (result) 
 	{
 	case PITCH_RESULT::STRIKE:

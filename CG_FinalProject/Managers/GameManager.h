@@ -18,7 +18,8 @@ public:
     void startBattedBall();
 
     // 투구 결과 처리
-    void processResult(PITCH_RESULT result);
+    void processResult(PITCH_RESULT result, float distanceMeters = 0.0f);
+    float getBattedDistance() const { return battedDistance; }
 
     // 다음 타석 진행
     void nextBatter();
@@ -61,6 +62,7 @@ private:
     int ballCount{};
     int strikeCount{};
     bool swungThisPitch{ false };
+    float battedDistance{};
     float resultTime{ 0.0f };
 
     int plateAppearance{ 1 }; // 현재 타석
