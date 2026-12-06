@@ -235,7 +235,7 @@ void Pitcher::updateAI(const Vector3& startPos)
 	const bool hard = game.getDifficulty() == DIFFICULTY::HARD;
 
 	// EASY는 직구, HARD는 직구 50%, 커브와 슬라이더 각각 25%.
-	pitchType = PITCH_TYPE::FORK;
+	pitchType = PITCH_TYPE::STRAIGHT;
 	if (hard)
 	{
 		const float choice = realDist(gen);
@@ -254,7 +254,10 @@ void Pitcher::updateAI(const Vector3& startPos)
 	const float halfHeight = STRIKE_ZONE::HEIGHT * 0.5f;
 	destination = STRIKE_ZONE::CENTER;
 	destination.x += (realDist(gen) * 2.0f - 1.0f) * halfWidth;
-	destination.y += (realDist(gen) * 2.0f - 1.0f) * halfHeight;
+	if (pitchType == PITCH_TYPE::FORK)
+		destination.y -= realDist(gen) * halfHeight;
+	else
+		destination.y += (realDist(gen) * 2.0f - 1.0f) * halfHeight;
 	// HARD는 30% 확률로 존 경계에서 6~14cm 벗어난 볼을 던진다.
 	if (hard && realDist(gen) < 0.3f)
 	{
@@ -263,7 +266,12 @@ void Pitcher::updateAI(const Vector3& startPos)
 		if (realDist(gen) < 0.5f)
 			destination.x = STRIKE_ZONE::CENTER.x + side * (halfWidth + outside);
 		else
-			destination.y = STRIKE_ZONE::CENTER.y + side * (halfHeight + outside);
+		{
+			if (pitchType == PITCH_TYPE::FORK)
+				destination.y = STRIKE_ZONE::CENTER.y - (halfHeight + outside);
+			else
+				destination.y = STRIKE_ZONE::CENTER.y + side * (halfHeight + outside);
+		}
 	}
 
 	// 공이 경로의 중간에서 통과할 위치를 조절해 변화구를 만든다.

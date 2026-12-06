@@ -143,6 +143,23 @@ Ball::~Ball()
 	else
 	{
 		cout << "구속: " << speed << "km/h" << endl;
+
+		string pitchName{};
+		switch (pitchType)
+		{
+		case PITCH_TYPE::STRAIGHT:
+			cout << "직구" << endl;
+			break;
+		case PITCH_TYPE::CURVE:
+			cout << "커브" << endl;
+			break;
+		case PITCH_TYPE::SLIDER:
+			cout << "슬라이더" << endl;
+			break;
+		case PITCH_TYPE::FORK:
+			cout << "포크" << endl;
+			break;
+		}
 	}
 	cout << "===============================" << endl;
 }
