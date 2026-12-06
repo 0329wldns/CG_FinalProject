@@ -8,6 +8,7 @@ uniform float tanHalfFovy; // 카메라의 수직 FOV의 절반에 대한 탄젠
 uniform float aspect; // 화면 종횡비
 uniform bool orthographic; // 직교 투영 여부
 
+uniform bool night;
 void main()
 {
     // 화면 위치에 해당하는 카메라 기준 방향
@@ -40,5 +41,6 @@ void main()
 
     vec3 skyColor = mix(horizonColor, zenithColor, blend); // 지평선 색상과 하늘 꼭대기 색상을 높이에 따라 혼합
 
+    if (night) skyColor = mix(vec3(0.105,0.16,0.29), vec3(0.009,0.017,0.065), blend);
     FragColor = vec4(skyColor, 1.0); // 최종 색상 출력 (알파 값은 1.0으로 설정)
 }

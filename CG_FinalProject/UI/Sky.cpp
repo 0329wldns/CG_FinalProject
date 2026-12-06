@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "UI/Sky.h"
+#include "UI/Park.h"
 #include "Objects/Camera.h"
 #include "Managers/ShaderManager.h"
 #include "Managers/MeshManager.h"
@@ -17,6 +18,7 @@ void Sky::render() const
 
 	auto& shader = ShaderManager::getInstance();
 	shader.useProgram("sky");
+	shader.setBool("sky", "night", Park::night);
 	shader.setMat4("sky", "inverseView", glm::inverse(camera->getViewMatrix()));
 	shader.setFloat("sky", "tanHalfFovy",
 		glm::tan(glm::radians(camera->getFovy() * 0.5f)));

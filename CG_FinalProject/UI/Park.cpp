@@ -1,5 +1,6 @@
 #include "pch.h"
 #include "UI/Park.h"
+#include "Managers/KeyManager.h"
 #include "Constants.h"
 #include "Managers/MeshManager.h"
 #include "Managers/ShaderManager.h"
@@ -30,6 +31,14 @@ void Park::render() const
 	model = glm::scale(model, Vector3{ 300.0f, 0.01f, 240.0f });
 
 	auto& shader = ShaderManager::getInstance();
+	const Vector3 lamps[] = { {-62, 24, -86}, {-23, 24, -112}, {23, 24, -112}, {62, 24, -86} };
+	const Vector3 aims[] = { {-8, 0, -12}, {-28, 0, -69}, {28, 0, -69}, {8, 0, -12} };
+	shader.setBool("default", "nightField", night);
+	if (night)
+		for (int i = 0; i < 4; ++i) {
+			shader.setVec3("default", "lamps[" + std::to_string(i) + "]", lamps[i]);
+			shader.setVec3("default", "aims[" + std::to_string(i) + "]", aims[i]);
+		}
 	shader.setMat4("default", "model", model);
 	shader.setVec3("default", "color", Vector3{ 0.15f, 0.55f, 0.20f });
 	shader.setFloat("default", "transparency", 1.0f);
@@ -39,12 +48,12 @@ void Park::render() const
 	// 안타 판정기준 선
 	Matrix4 dirtInfieldModel = glm::translate(Matrix4{ 1.0f }, Vector3{ 0.0f, 0.01f, 0.0f });
 	dirtInfieldModel = glm::rotate(dirtInfieldModel, glm::radians(-90.0f), Vector3{ 1.0f, 0.0f, 0.0f });
-	dirtInfieldModel = glm::scale(dirtInfieldModel, Vector3{ baseEnd.x * 2.0f, baseEnd.z * 2.0f, 1.0f });
+	dirtInfieldModel = glm::scale(dirtInfieldModel, Vector3{ FIELD::HIT_RADIUS, FIELD::HIT_RADIUS, 1.0f });
 
 	shader.setMat4("default", "model", dirtInfieldModel);
 	shader.setVec3("default", "color", COLOR_WHITE);
 
-	MeshManager::getInstance().drawCircle(true);
+	MeshManager::getInstance().drawFairArc();
 
 	// 홈플레이트와 양쪽 타자석을 감싸는 흙 바닥
 	Matrix4 dirtModel = glm::translate(Matrix4{ 1.0f }, Vector3{ 0.0f, 0.006f, -0.4f });
@@ -242,8 +251,32 @@ void Park::render() const
 		meshes.drawMesh("cube");
 	}
 
+	shader.setBool("default", "nightField", false);
+	for (int i = 0; i < 4; ++i)
+	{
+		const Vector3 dir = glm::normalize(aims[i] - lamps[i]);
+		Matrix4 frame = glm::translate(Matrix4{1.0f}, lamps[i]);
+		frame = glm::rotate(frame, glm::atan(dir.x, dir.z), up);
+		auto box = [&](Vector3 offset, Vector3 size, Vector3 tint) {
+			shader.setVec3("default", "color", tint);
+			shader.setMat4("default", "model", glm::scale(glm::translate(frame, offset), size));
+			meshes.drawMesh("cube");
+		};
+		const Vector3 steel{0.23f, 0.29f, 0.37f};
+		box({0,-12,0}, {0.72f,24,0.72f}, steel);
+		box({0,-2.3f,0}, {7,0.35f,1.3f}, steel);
+		frame = glm::rotate(frame, -glm::asin(dir.y), Vector3{1,0,0});
+		box({0,0,0}, {8.6f,4.3f,0.6f}, {0.12f,0.16f,0.22f});
+		for (int row = -1; row <= 1; ++row)
+			for (int col = 0; col < 6; ++col)
+				box({(col-2.5f)*1.38f,row*1.35f,0.36f}, {1.18f,1.14f,0.15f},
+					night ? Vector3{0.94f,0.98f,1.0f} : Vector3{0.49f,0.55f,0.61f});
+	}
+	shader.setVec3("default", "color", COLOR_WHITE);
 }
 
 void Park::update()
 {
+	if (KeyManager::getInstance().getKeyState(KEY::L) == KEY_STATE::TAP)
+		night = !night;
 }

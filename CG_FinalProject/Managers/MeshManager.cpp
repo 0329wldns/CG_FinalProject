@@ -1,4 +1,4 @@
-﻿#include "pch.h"
+#include "pch.h"
 #include "Managers/MeshManager.h"
 #include <fstream>
 #include <sstream>
@@ -360,6 +360,14 @@ void MeshManager::drawCircle(bool drawLine) const
 	glBindVertexArray(circleVAO);
 	if (drawLine) glDrawArrays(GL_LINE_LOOP, 1, 1000);
 	else glDrawArrays(GL_TRIANGLE_FAN, 0, 1001);
+	glBindVertexArray(0);
+}
+
+void MeshManager::drawFairArc() const
+{
+	// 45 to 135 degrees, including both foul lines.
+	glBindVertexArray(circleVAO);
+	glDrawArrays(GL_LINE_STRIP, 1 + 125, 251);
 	glBindVertexArray(0);
 }
 
