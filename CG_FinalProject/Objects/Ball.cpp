@@ -83,14 +83,14 @@ Ball::Ball(Vector3 hitPos, Vector3 _direction, float accuracy)
 	destination = startPos + direction * maxDistance * accuracy;
 	destination.y = 0.0f;
 	midControlPoint = (startPos + destination) * 0.5f;
-	midControlPoint.y = 50.0f * accuracy;
+	midControlPoint.y += 50.0f * accuracy;
 
 	bool isGoodHit{ accuracy >= 0.2f };
 
 	pitchType = isGoodHit ? PITCH_TYPE::CURVE : PITCH_TYPE::STRAIGHT;
 
 	float distance{ glm::distance(startPos, destination) };
-	speed = 18.0f + 115.0f * glm::pow(glm::max(0.0f, 1.0f - distance / maxDistance), 4.0f);
+	speed = 18.0f + 312.0f * glm::pow(glm::max(0.0f, 1.0f - distance / maxDistance), 4.0f);
 
 	// 공 궤적 정점 버퍼 세팅
 	std::vector<std::array<float, 3>> trajectoryVertices;
